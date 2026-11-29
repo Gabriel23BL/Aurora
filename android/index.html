@@ -57,6 +57,25 @@
         <button type="button" id="probar">Probar voz</button>
         <button id="guardar" value="ok">Guardar</button>
       </div>
+      <div class="fila"><button type="button" id="permisos">Permisos de escucha en segundo plano</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgPermisos">
+    <form method="dialog">
+      <strong>¿Permitir que Aurora siga escuchando?</strong>
+      <small style="font-size:13px; color:var(--texto)">
+        Para atenderte mientras usas otras apps, Aurora necesita:<br>
+        · el <b>micrófono</b> (te lo pedirá el sistema al activarla),<br>
+        · mostrar una <b>notificación fija</b> «Aurora está escuchando», y<br>
+        · mantenerse activa en segundo plano.
+      </small>
+      <small>Con la pantalla apagada Android puede detenerla igualmente: es un límite del navegador.
+        Para máxima fiabilidad, deja la pantalla encendida.</small>
+      <div class="fila">
+        <button value="no">Ahora no</button>
+        <button id="permitir" value="si">Permitir</button>
+      </div>
     </form>
   </dialog>
 

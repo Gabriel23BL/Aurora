@@ -117,11 +117,37 @@ def saludar():
     voz.hablar(frase)
 
 
-def atender(orden):
-    """Un saludo se responde al instante; cualquier otra cosa se junta hasta oír «hazlo» y se contesta."""
-    if es_saludo(orden):
+ELOGIO_CLAVE = "excelente"
+ELOGIO_RELLENO = {"muy", "aurora", "gracias", "trabajo", "respuesta", "explicacion", "bien", "hecho", "todo"}
+AGRADECIMIENTO = "Muchas gracias. Si tienes alguna otra pregunta en la que te pueda ayudar, no dudes en preguntarme."
+
+
+def es_elogio(texto):
+    """True si la frase es solo un elogio ("excelente", "muy excelente, gracias", "excelente trabajo")."""
+    texto, _ = quitar_cierre(texto)
+    p = set(re.sub(r"[^\w\s]", "", norm(texto)).split())
+    return ELOGIO_CLAVE in p and p <= ELOGIO_RELLENO | {ELOGIO_CLAVE}
+
+
+def agradecer():
+    cerebro.recordar("Excelente", AGRADECIMIENTO)
+    voz.hablar(AGRADECIMIENTO)
+
+
+def respuesta_rapida(texto):
+    """Saludos y elogios se contestan al instante, sin pasar por el modelo. True si la frase quedó atendida."""
+    if es_saludo(texto):
         saludar()
-    elif orden := recoger(orden):
+    elif es_elogio(texto):
+        agradecer()
+    else:
+        return False
+    return True
+
+
+def atender(orden):
+    """Saludos y elogios, al instante; cualquier otra cosa se junta hasta oír «hazlo» y se contesta."""
+    if not respuesta_rapida(orden) and (orden := recoger(orden)):
         responder(orden)
 
 
@@ -137,9 +163,7 @@ def bucle():
         # Lo dicho antes y después del nombre ("Hola Aurora" / "Aurora, qué hora es").
         antes, despues = norm(oido).split(norm(WAKE), 1)
         orden = despues.strip(LIMPIAR)
-        if es_saludo(antes + " " + despues):
-            saludar()
-        else:
+        if not respuesta_rapida(antes + " " + despues):
             if len(orden) < 3:
                 voz.hablar("Te escucho.")
                 orden = voz.escuchar(espera_max=8)

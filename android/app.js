@@ -179,12 +179,61 @@
   }
   document.addEventListener('visibilitychange', () => { if (activo && !document.hidden) pedirWakeLock(); });
 
+  // ---------------- Permiso para seguir escuchando (app instalada) ----------------
+  // Una web no puede escuchar «por debajo» del sistema: lo máximo es pedir permiso y avisar a Android de que
+  // la app está activa (notificación fija + sesión de medios), lo que reduce que la congele al salir de ella.
+  const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let silencio = null; // <audio> en bucle y sin sonido
+
+  function preguntarPermisos() {
+    return new Promise(res => {
+      const d = $('dlgPermisos');
+      d.addEventListener('close', () => res(d.returnValue === 'si'), { once: true });
+      d.returnValue = ''; d.showModal();
+    });
+  }
+  // Se llama directamente desde el clic en «Permitir» (los permisos exigen un gesto del usuario)
+  $('permitir').onclick = async () => {
+    try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch { /* sin notificaciones */ }
+    try { await navigator.storage?.persist?.(); } catch { /* opcional */ }
+  };
+  async function ajustarPermisos() { LS.set('aurora_permisos', (await preguntarPermisos()) ? 'si' : 'no'); }
+
+  async function mantenerActiva() {
+    if (LS.get('aurora_permisos') !== 'si') return;
+    try {
+      if (Notification.permission === 'granted') {
+        (await navigator.serviceWorker.ready).showNotification('Aurora está escuchando', {
+          body: 'Di «Aurora» para hablar con ella.', tag: 'aurora-activa', requireInteraction: true, silent: true,
+          icon: 'icon-192.png',
+        });
+      }
+    } catch { /* la notificación es opcional */ }
+    try {
+      silencio = new Audio(URL.createObjectURL(new Blob([A.aWav([new Float32Array(8000)], 8000)], { type: 'audio/wav' })));
+      silencio.loop = true; await silencio.play();
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: 'Aurora', artist: 'Escuchando…',
+          artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
+        navigator.mediaSession.setActionHandler('pause', () => detener());
+        navigator.mediaSession.playbackState = 'playing';
+      }
+    } catch { /* sin reproducción en segundo plano */ }
+  }
+  async function dejarDeMantener() {
+    silencio?.pause(); silencio = null;
+    try { (await (await navigator.serviceWorker.ready).getNotifications({ tag: 'aurora-activa' })).forEach(n => n.close()); } catch { /* nada */ }
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
+  }
+  navigator.serviceWorker?.register('sw.js').catch(() => { /* sin service worker */ });
+
   async function iniciar() {
     if (!cfg.key) { log('Primero pega tu clave de Groq en Ajustes (⚙).'); abrirAjustes(); return; }
+    if (instalada() && LS.get('aurora_permisos') === null) await ajustarPermisos(); // solo la primera vez
     try { await iniciarAudio(); } catch (e) { log('No pude usar el micrófono: ' + e.message); return; }
     speechSynthesis.speak(new SpeechSynthesisUtterance('')); // desbloquea la voz en móviles
     activo = true; $('btn').textContent = 'Detener'; $('btn').classList.add('on');
-    await ctx.resume(); pedirWakeLock();
+    await ctx.resume(); pedirWakeLock(); mantenerActiva();
     log('[micro] ajustando al ruido ambiente… (silencio 1 s)');
     await flujo.bucle();
   }
@@ -192,7 +241,7 @@
   function detener() {
     activo = false;
     if (escucha) { const e = escucha; escucha = null; e.res(''); }
-    speechSynthesis.cancel();
+    speechSynthesis.cancel(); dejarDeMantener();
     stream?.getTracks().forEach(t => t.stop()); ctx?.close(); wakeLock?.release?.();
     stream = ctx = wakeLock = null;
     estado.nivel = 0; fase('esperando'); estado.recopilando = false;
@@ -216,6 +265,7 @@
     cfg.key = $('key').value.trim(); cfg.modelo = $('modelo').value.trim() || 'openai/gpt-oss-120b'; cfg.voz = $('voz').value;
     LS.set('aurora_key', cfg.key); LS.set('aurora_modelo', cfg.modelo); LS.set('aurora_voz', cfg.voz);
   };
+  $('permisos').onclick = () => { $('dlg').close(); ajustarPermisos(); };
   $('probar').onclick = () => {
     const u = new SpeechSynthesisUtterance('Hola, soy Aurora. ¿Qué vamos a hacer hoy?');
     const v = speechSynthesis.getVoices().find(x => x.name === $('voz').value);

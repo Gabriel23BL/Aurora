@@ -37,6 +37,15 @@
     return SALUDOS[Math.floor(Math.random() * SALUDOS.length)].replace('{m}', m);
   }
 
+  // ---- Elogios ("excelente") ----
+  const ELOGIO_RELLENO = new Set(['excelente', 'muy', 'aurora', 'gracias', 'trabajo', 'respuesta', 'explicacion',
+    'bien', 'hecho', 'todo']);
+  const AGRADECIMIENTO = 'Muchas gracias. Si tienes alguna otra pregunta en la que te pueda ayudar, no dudes en preguntarme.';
+  function esElogio(texto) {
+    const p = palabras(quitarCierre(texto)[0]);
+    return p.includes('excelente') && p.every(w => ELOGIO_RELLENO.has(w));
+  }
+
   // ---- Confirmación "¿Esa es tu pregunta?" ----
   const SI = new Set(['si', 'claro', 'correcto', 'exacto', 'afirmativo', 'dale', 'adelante', 'ok', 'vale',
     'perfecto', 'asi']);
@@ -164,9 +173,23 @@ MODO TUTOR (activo en esta respuesta): el usuario quiere aprender o entender alg
       await io.hablar(frase);
     }
 
+    async function agradecer() {
+      io.recordar('Excelente', AGRADECIMIENTO);
+      await io.hablar(AGRADECIMIENTO);
+    }
+
+    /** Saludos y elogios se contestan al instante, sin pasar por el modelo. Devuelve true si atendió la frase. */
+    async function respuestaRapida(texto) {
+      if (esSaludo(texto)) await saludar();
+      else if (esElogio(texto)) await agradecer();
+      else return false;
+      return true;
+    }
+
     async function atender(orden) {
-      if (esSaludo(orden)) await saludar();
-      else { orden = await recoger(orden); if (orden) await responder(orden); }
+      if (await respuestaRapida(orden)) return;
+      orden = await recoger(orden);
+      if (orden) await responder(orden);
     }
 
     async function bucle() {
@@ -181,8 +204,7 @@ MODO TUTOR (activo en esta respuesta): el usuario quiere aprender o entender alg
         const n = norm(oido), i = n.indexOf(io.wake);
         const antes = oido.slice(0, i), despues = oido.slice(i + io.wake.length); // texto original, con acentos
         let orden = despues.replace(LIMPIAR, '');
-        if (esSaludo(antes + ' ' + despues)) await saludar();
-        else {
+        if (!(await respuestaRapida(antes + ' ' + despues))) {
           if (orden.length < 3) {
             await io.hablar('Te escucho.');
             orden = await io.escuchar(8);
@@ -203,7 +225,7 @@ MODO TUTOR (activo en esta respuesta): el usuario quiere aprender o entender alg
     return { recoger, responder, saludar, atender, bucle };
   }
 
-  g.Aurora = { norm, quitarCierre, esSaludo, saludo, clasificar, esTutor, PERSONALIDAD, MODO_TUTOR,
+  g.Aurora = { norm, quitarCierre, esSaludo, saludo, esElogio, AGRADECIMIENTO, clasificar, esTutor, PERSONALIDAD, MODO_TUTOR,
     limpiarCitas, limpiarParaVoz, trocear, rms, a16k, aWav, crearFlujo };
   if (typeof module !== 'undefined') module.exports = g.Aurora;
 })(typeof window !== 'undefined' ? window : globalThis);

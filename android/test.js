@@ -54,9 +54,19 @@ function simular(entradas) {
   io = simular([]);
   await A.crearFlujo(io).atender('hola');
   assert.strictEqual(io.dicho.length, 1); assert.strictEqual(io.respondidas.length, 0);
+  // elogio: «excelente» agradece al instante, sin pasar por el modelo (suelto, con el nombre, o con «hazlo»)
+  for (const s of ['excelente', 'Muy excelente, gracias', 'excelente trabajo', 'excelente, hazlo']) assert(A.esElogio(s), s);
+  for (const s of ['excelente, dime el clima', 'dime algo excelente', 'hola', '']) assert(!A.esElogio(s), s);
+  io = simular([]);
+  await A.crearFlujo(io).atender('Excelente');
+  assert.deepStrictEqual(io.dicho, [A.AGRADECIMIENTO]); assert.strictEqual(io.respondidas.length, 0);
+  io = simular(['Aurora, excelente']);
+  let vueltas = 0; io.activo = () => vueltas++ < 4;
+  await A.crearFlujo(io).bucle();
+  assert.deepStrictEqual(io.dicho, [A.AGRADECIMIENTO]);
   // bucle completo: sin wake word se ignora; "Aurora, ... hazlo" responde; luego silencio y termina
   io = simular(['hola qué tal el clima', 'Aurora, qué hora es en Tokio, hazlo']);
-  let vueltas = 0; const act = io.activo; io.activo = () => vueltas++ < 6;
+  vueltas = 0; io.activo = () => vueltas++ < 6;
   await A.crearFlujo(io).bucle();
   assert.deepStrictEqual(io.respondidas, ['qué hora es en Tokio']);
   console.log('OK');

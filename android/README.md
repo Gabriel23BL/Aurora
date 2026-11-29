@@ -30,8 +30,13 @@ La clave de Groq se guarda solo en el navegador del dispositivo, no en los archi
 Los archivos no contienen ningún secreto: se pueden publicar sin problema.
 
 ## Diferencias con la versión de escritorio
-- **No arranca sola ni escucha en segundo plano:** la app debe estar abierta y con la pantalla encendida
-  (usa «wake lock» para que no se apague). Si cambias de app o bloqueas el móvil, el navegador corta el micrófono.
+- **No arranca sola.** Al instalarla como app, la primera vez que la activas te pregunta si permites que siga
+  escuchando (micrófono, notificación fija «Aurora está escuchando» y actividad en segundo plano). Se puede
+  cambiar en ⚙ → «Permisos de escucha en segundo plano».
+- **Segundo plano = mejor esfuerzo:** una web no puede escuchar «por debajo» del sistema. Aurora avisa a Android de
+  que está activa (notificación + sesión de medios) para que no la congele al salir de ella, pero con la pantalla
+  apagada o con ahorro de batería puede detenerse. Lo más fiable es dejar la pantalla encendida (usa «wake lock»).
+  Mientras está activa puede pausar la música de otras apps.
 - **Voz:** usa la voz en español del propio móvil (no edge-tts). Si suena masculina, elige otra en ⚙ → Voz.
 - **Búsqueda web:** usa la búsqueda integrada de Groq (gpt-oss) y gasta unos 3.500 tokens por búsqueda, con un
   tope de 8.000 por minuto en el plan gratuito: unas 2 búsquedas por minuto.
