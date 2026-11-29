@@ -16,9 +16,8 @@ import pygame
 
 VOZ = os.getenv("VOZ_TTS", "es-MX-DaliaNeural")
 RATE = 16000          # Whisper trabaja a 16 kHz
-SILENCIO_FIN = 0.8    # segundos de silencio que cierran una frase
-MAX_SEG = 15          # tope de duración de una frase
-PROMPT_STT = "Aurora, asistente personal."
+SILENCIO_FIN = 1.6    # segundos de silencio que cierran una frase (súbelo si aún te corta)
+MAX_SEG = 25          # tope de duración de una frase
 
 # Estado compartido que lee la interfaz (gui.py)
 estado = {"fase": "esperando", "nivel": 0.0, "limites": {}}
@@ -75,7 +74,9 @@ def escuchar(espera_max=None):
                 hablando, silencio = True, 0.0
             if hablando:
                 audio.append(datos)
-                silencio += 0.0 if fuerte else 0.1
+                # Histéresis: para contar silencio se exige un nivel más bajo que para empezar a hablar,
+                # así las sílabas suaves o el final de las palabras no cierran la frase.
+                silencio = 0.0 if nivel > UMBRAL * 0.6 else silencio + 0.1
                 if silencio >= SILENCIO_FIN or len(audio) * 0.1 >= MAX_SEG:
                     break
             else:
@@ -92,14 +93,12 @@ def escuchar(espera_max=None):
         w.setnchannels(1), w.setsampwidth(2), w.setframerate(RATE)
         w.writeframes((audio * 32767).astype(np.int16).tobytes())
     try:
+        # Sin "prompt": con ruido Whisper lo repetía como si lo hubieras dicho tú
         raw = _groq.audio.transcriptions.with_raw_response.create(
             file=("a.wav", buf.getvalue()), model="whisper-large-v3-turbo", language="es",
-            prompt=PROMPT_STT,  # sesga el reconocimiento hacia "Aurora"
         )
         guardar_limites("stt", raw.headers)
-        texto = raw.parse().text.strip()
-        # Con ruido/silencio Whisper a veces devuelve el propio prompt: se descarta
-        return "" if texto.strip(" .").lower() == PROMPT_STT.strip(" .").lower() else texto
+        return raw.parse().text.strip()
     except Exception as e:  # límite de API o red caída: se ignora esa frase
         print(f"[stt] {e}")
         return ""

@@ -141,6 +141,8 @@ def lanzar(bucle):
     def dibujar():
         fase = voz.estado["fase"]
         texto, col, vel = FASES.get(fase, FASES["esperando"])
+        if fase == "esperando" and voz.estado.get("recopilando"):  # esperando la palabra de cierre
+            texto, col, vel = "ESCUCHANDO  ·  DI «HAZLO» O HAZ UNA PAUSA", "#00ff9c", 1.0
         anim["ang"] = (anim["ang"] + vel) % 360
         anim["t"] += 0.12
         t, ang = anim["t"], anim["ang"]
