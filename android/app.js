@@ -35,7 +35,7 @@
     $('log').append(d); $('log').scrollTop = $('log').scrollHeight;
     while ($('log').children.length > 80) $('log').firstChild.remove();
   }
-  const fase = f => { estado.fase = f; };
+  const fase = f => { if (f !== estado.fase) { estado.fase = f; actualizarAviso(); } };
 
   // ---------------- Oído: micrófono + detector de voz ----------------
   async function iniciarAudio() {
@@ -199,16 +199,21 @@
   };
   async function ajustarPermisos() { LS.set('aurora_permisos', (await preguntarPermisos()) ? 'si' : 'no'); }
 
+  // Notificación fija con el estado en vivo: el indicador que siempre se ve en la barra de Android
+  const TEXTO_AVISO = { esperando: 'Esperando «Aurora»…', escuchando: 'Te estoy escuchando…',
+    transcribiendo: 'Procesando lo que dijiste…', pensando: 'Pensando…', hablando: 'Hablando…' };
+  async function actualizarAviso() {
+    if (!activo || LS.get('aurora_permisos') !== 'si' || !('Notification' in window) || Notification.permission !== 'granted') return;
+    try {
+      (await navigator.serviceWorker.ready).showNotification('Aurora está activa', {
+        body: TEXTO_AVISO[estado.fase] || '', tag: 'aurora-activa', requireInteraction: true, silent: true, icon: 'icon-192.png',
+      });
+    } catch { /* la notificación es opcional */ }
+  }
+
   async function mantenerActiva() {
     if (LS.get('aurora_permisos') !== 'si') return;
-    try {
-      if (Notification.permission === 'granted') {
-        (await navigator.serviceWorker.ready).showNotification('Aurora está escuchando', {
-          body: 'Di «Aurora» para hablar con ella.', tag: 'aurora-activa', requireInteraction: true, silent: true,
-          icon: 'icon-192.png',
-        });
-      }
-    } catch { /* la notificación es opcional */ }
+    actualizarAviso();
     try {
       silencio = new Audio(URL.createObjectURL(new Blob([A.aWav([new Float32Array(8000)], 8000)], { type: 'audio/wav' })));
       silencio.loop = true; await silencio.play();
@@ -233,7 +238,7 @@
     try { await iniciarAudio(); } catch (e) { log('No pude usar el micrófono: ' + e.message); return; }
     speechSynthesis.speak(new SpeechSynthesisUtterance('')); // desbloquea la voz en móviles
     activo = true; $('btn').textContent = 'Detener'; $('btn').classList.add('on');
-    await ctx.resume(); pedirWakeLock(); mantenerActiva();
+    await ctx.resume(); pedirWakeLock(); mantenerActiva(); prepararFlotante();
     log('[micro] ajustando al ruido ambiente… (silencio 1 s)');
     await flujo.bucle();
   }
@@ -300,10 +305,56 @@
     if (borde) { g.strokeStyle = borde; g.lineWidth = ancho; g.stroke(); }
   }
 
+  function infoFase() { // [texto, color, velocidad de giro] del estado actual
+    if (!activo) return ['TOCA «ACTIVAR AURORA»', '#4f7a90', 0.3];
+    if (estado.fase === 'esperando' && estado.recopilando) return ['ESCUCHANDO  ·  DI «HAZLO» O HAZ UNA PAUSA', '#00ff9c', 1.0];
+    return FASES[estado.fase] || FASES.esperando;
+  }
+
+  // ---------------- Ventana flotante (Picture-in-Picture) ----------------
+  // Un <video> alimentado por un canvas con el orbe de Aurora: al salir de la app, el sistema lo muestra
+  // como una ventana flotante con el estado (escuchando, pensando, hablando…). Solo si el navegador lo permite.
+  const pipCanvas = document.createElement('canvas'); pipCanvas.width = 500; pipCanvas.height = 350;
+  const pg = pipCanvas.getContext('2d');
+  let videoListo = false;
+
+  function pintarFlotante() { // con setInterval (no requestAnimationFrame, que se detiene en segundo plano)
+    if (!videoListo) return;
+    const [texto, col] = infoFase(), t = Date.now() / 1000, a = t * 90, cx = 250, cy = 150, R = 70 + 8 * Math.sin(t * 3);
+    pg.fillStyle = BG; pg.fillRect(0, 0, 500, 350);
+    for (let i = 9; i > 0; i--) { pg.beginPath(); pg.arc(cx, cy, R + i * 8, 0, 2 * Math.PI); pg.fillStyle = mezcla(BG, col, 0.035 * (10 - i)); pg.fill(); }
+    pg.beginPath(); pg.arc(cx, cy, R, 0, 2 * Math.PI); pg.fillStyle = mezcla(BG, col, 0.85); pg.fill();
+    pg.strokeStyle = col; pg.lineWidth = 3; pg.stroke();
+    for (let k = 0; k < 3; k++) {
+      pg.beginPath(); pg.arc(cx, cy, 120, (a + k * 120) * Math.PI / 180, (a + k * 120 + 70) * Math.PI / 180);
+      pg.lineWidth = 5; pg.stroke();
+    }
+    pg.fillStyle = col; pg.font = '600 26px system-ui, sans-serif'; pg.textAlign = 'center';
+    pg.fillText(texto.split('·')[0].trim(), cx, 322);
+  }
+  setInterval(pintarFlotante, 200);
+
+  async function prepararFlotante() {
+    if (!document.pictureInPictureEnabled || videoListo) return;
+    const v = $('flotante');
+    try {
+      v.srcObject = pipCanvas.captureStream(10); v.muted = true; await v.play(); videoListo = true;
+      // El sistema puede abrir la ventana solo al salir de la app (si el navegador lo admite)
+      navigator.mediaSession?.setActionHandler('enterpictureinpicture', () => v.requestPictureInPicture().catch(() => {}));
+    } catch { /* sin ventana flotante */ }
+  }
+  async function flotar() { // botón ⧉: abre o cierra la ventana flotante
+    try {
+      if (document.pictureInPictureElement) return await document.exitPictureInPicture();
+      await prepararFlotante();
+      await $('flotante').requestPictureInPicture();
+      log('[flotante] Ventana flotante abierta: ya puedes salir de la app.');
+    } catch (e) { log('No pude abrir la ventana flotante: ' + e.message); }
+  }
+  if (document.pictureInPictureEnabled) { $('flotar').hidden = false; $('flotar').onclick = flotar; }
+
   function dibujar() {
-    let [texto, col, vel] = FASES[estado.fase] || FASES.esperando;
-    if (estado.fase === 'esperando' && estado.recopilando) [texto, col, vel] = ['ESCUCHANDO  ·  DI «HAZLO» O HAZ UNA PAUSA', '#00ff9c', 1.0];
-    if (!activo) [texto, col, vel] = ['TOCA «ACTIVAR AURORA»', '#4f7a90', 0.3];
+    const [texto, col, vel] = infoFase();
     anim.ang = (anim.ang + vel) % 360; anim.t += 0.12;
     const { ang, t } = anim;
     const objetivo = ['pensando', 'transcribiendo', 'hablando'].includes(estado.fase)

@@ -37,6 +37,10 @@ Los archivos no contienen ningún secreto: se pueden publicar sin problema.
   que está activa (notificación + sesión de medios) para que no la congele al salir de ella, pero con la pantalla
   apagada o con ahorro de batería puede detenerse. Lo más fiable es dejar la pantalla encendida (usa «wake lock»).
   Mientras está activa puede pausar la música de otras apps.
+- **Indicadores de que escucha:** (1) la notificación fija muestra el estado en vivo («Te estoy escuchando…»,
+  «Pensando…», «Hablando…»); (2) el botón ⧉ abre una **ventana flotante** (Picture-in-Picture) con el orbe de
+  Aurora que se queda sobre otras apps. El botón solo aparece si tu navegador admite esa función. Una web no puede
+  dibujar un icono flotante propio sobre otras apps (eso exige una app nativa de Android).
 - **Voz:** usa la voz en español del propio móvil (no edge-tts). Si suena masculina, elige otra en ⚙ → Voz.
 - **Búsqueda web:** usa la búsqueda integrada de Groq (gpt-oss) y gasta unos 3.500 tokens por búsqueda, con un
   tope de 8.000 por minuto en el plan gratuito: unas 2 búsquedas por minuto.

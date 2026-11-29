@@ -39,8 +39,10 @@
   <div id="estado"></div>
   <div id="botones">
     <button id="btn">Activar Aurora</button>
+    <button id="flotar" hidden aria-label="Ventana flotante" title="Ventana flotante">⧉</button>
     <button id="ajustes" aria-label="Ajustes">⚙</button>
   </div>
+  <video id="flotante" muted playsinline style="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none"></video>
   <div id="log" aria-live="polite"></div>
 
   <dialog id="dlg">
