@@ -21,6 +21,10 @@ const wav = new DataView(A.aWav([new Float32Array([0, 1, -1])], 16000));
 assert.strictEqual(wav.byteLength, 44 + 6);
 assert.strictEqual(wav.getUint32(24, true), 16000);
 
+const dec = A.a16k([new Float32Array(48000).fill(0.5)], 48000);
+assert.strictEqual(dec.length, 16000); assert(Math.abs(dec[100] - 0.5) < 1e-6);
+assert.strictEqual(A.a16k([new Float32Array(100), new Float32Array(100)], 44100).length, Math.floor(200 / (44100 / 16000)));
+
 // Flujo con voz simulada
 function simular(entradas) {
   const it = entradas[Symbol.iterator](), dicho = [];

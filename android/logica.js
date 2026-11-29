@@ -83,6 +83,18 @@ MODO TUTOR (activo en esta respuesta): el usuario quiere aprender o entender alg
 
   // ---- Audio ----
   const rms = d => { let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i]; return Math.sqrt(s / d.length); };
+  function a16k(chunks, sr) { // baja a 16 kHz promediando (Whisper trabaja a 16 kHz y sube mucho menos audio)
+    const n = chunks.reduce((a, c) => a + c.length, 0), todo = new Float32Array(n);
+    let o = 0; for (const c of chunks) { todo.set(c, o); o += c.length; }
+    if (sr <= 16000) return todo;
+    const r = sr / 16000, out = new Float32Array(Math.floor(n / r));
+    for (let j = 0; j < out.length; j++) {
+      const ini = Math.floor(j * r), fin = Math.max(ini + 1, Math.floor((j + 1) * r));
+      let s = 0; for (let i = ini; i < fin; i++) s += todo[i];
+      out[j] = s / (fin - ini);
+    }
+    return out;
+  }
   function aWav(chunks, sr) { // Float32 -> WAV de 16 bits mono, para enviarlo a Whisper
     const n = chunks.reduce((a, c) => a + c.length, 0);
     const v = new DataView(new ArrayBuffer(44 + n * 2));
@@ -192,6 +204,6 @@ MODO TUTOR (activo en esta respuesta): el usuario quiere aprender o entender alg
   }
 
   g.Aurora = { norm, quitarCierre, esSaludo, saludo, clasificar, esTutor, PERSONALIDAD, MODO_TUTOR,
-    limpiarCitas, limpiarParaVoz, trocear, rms, aWav, crearFlujo };
+    limpiarCitas, limpiarParaVoz, trocear, rms, a16k, aWav, crearFlujo };
   if (typeof module !== 'undefined') module.exports = g.Aurora;
 })(typeof window !== 'undefined' ? window : globalThis);

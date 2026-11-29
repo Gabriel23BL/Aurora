@@ -3,7 +3,8 @@
   'use strict';
   const A = window.Aurora;
   const $ = id => document.getElementById(id);
-  const API = 'https://api.groq.com/openai/v1';
+  // Publicada (Vercel): se pasa por /api/groq, que reenvía a Groq. En localhost se llama directo.
+  const API = ['localhost', '127.0.0.1'].includes(location.hostname) ? 'https://api.groq.com/openai/v1' : '/api/groq';
   const LS = { // localStorage puede fallar (modo privado): nunca rompe la app
     get: k => { try { return localStorage.getItem(k); } catch { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } },
@@ -80,7 +81,7 @@
     escucha = null;
     fase('transcribiendo');
     if (e.dur < 0.4) return e.res(''); // ruido corto
-    try { e.res(await transcribir(A.aWav(e.audio, ctx.sampleRate))); }
+    try { e.res(await transcribir(A.aWav([A.a16k(e.audio, ctx.sampleRate)], 16000))); } // 16 kHz: 3 veces menos datos
     catch (err) { log('[stt] ' + err.message, 'sis'); e.res(''); }
   }
 
