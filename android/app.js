@@ -3,8 +3,10 @@
   'use strict';
   const A = window.Aurora;
   const $ = id => document.getElementById(id);
-  // Publicada (Vercel): se pasa por /api/groq, que reenvía a Groq. En localhost se llama directo.
-  const API = ['localhost', '127.0.0.1'].includes(location.hostname) ? 'https://api.groq.com/openai/v1' : '/api/groq';
+  // Publicada (Vercel): se pasa por /api/groq/…, que reenvía a Groq. En localhost se llama directo.
+  const DIRECTO = ['localhost', '127.0.0.1'].includes(location.hostname);
+  const URL_CHAT = DIRECTO ? 'https://api.groq.com/openai/v1/chat/completions' : '/api/groq/chat';
+  const URL_AUDIO = DIRECTO ? 'https://api.groq.com/openai/v1/audio/transcriptions' : '/api/groq/audio';
   const LS = { // localStorage puede fallar (modo privado): nunca rompe la app
     get: k => { try { return localStorage.getItem(k); } catch { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } },
@@ -99,7 +101,7 @@
     fd.append('file', new Blob([wav], { type: 'audio/wav' }), 'a.wav');
     fd.append('model', 'whisper-large-v3-turbo');
     fd.append('language', 'es'); // sin "prompt": con ruido Whisper lo repetía como si lo hubieras dicho
-    const r = await fetch(API + '/audio/transcriptions', {
+    const r = await fetch(URL_AUDIO, {
       method: 'POST', headers: { Authorization: 'Bearer ' + cfg.key }, body: fd,
     });
     if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 150));
@@ -113,7 +115,7 @@
     historial.push({ role: 'user', content: texto });
     if (historial.length > 20) historial.splice(0, historial.length - 20);
     const fecha = new Date().toLocaleString('es', { dateStyle: 'full', timeStyle: 'short' });
-    const r = await fetch(API + '/chat/completions', {
+    const r = await fetch(URL_CHAT, {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + cfg.key, 'Content-Type': 'application/json' },
       body: JSON.stringify({
