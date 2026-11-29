@@ -97,13 +97,17 @@
   }
 
   async function transcribir(wav) {
-    const fd = new FormData();
-    fd.append('file', new Blob([wav], { type: 'audio/wav' }), 'a.wav');
-    fd.append('model', 'whisper-large-v3-turbo');
-    fd.append('language', 'es'); // sin "prompt": con ruido Whisper lo repetía como si lo hubieras dicho
-    const r = await fetch(URL_AUDIO, {
-      method: 'POST', headers: { Authorization: 'Bearer ' + cfg.key }, body: fd,
-    });
+    let init;
+    if (DIRECTO) { // directo a Groq: multipart
+      const fd = new FormData();
+      fd.append('file', new Blob([wav], { type: 'audio/wav' }), 'a.wav');
+      fd.append('model', 'whisper-large-v3-turbo');
+      fd.append('language', 'es'); // sin "prompt": con ruido Whisper lo repetía como si lo hubieras dicho
+      init = { headers: { Authorization: 'Bearer ' + cfg.key }, body: fd };
+    } else { // por el reenvío de Vercel: el WAV va crudo y la función arma el multipart (Vercel lo corrompía)
+      init = { headers: { Authorization: 'Bearer ' + cfg.key, 'Content-Type': 'application/octet-stream' }, body: wav };
+    }
+    const r = await fetch(URL_AUDIO, { method: 'POST', ...init });
     if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 150));
     return (await r.json()).text.trim();
   }
