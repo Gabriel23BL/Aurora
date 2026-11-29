@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Aurora</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root { --bg:#050b14; --panel:#0a1626; --dim:#17304a; --cyan:#00e5ff; --texto:#9fe8f5; --tenue:#4f7a90; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--texto); font-family: "Segoe UI", system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom)); }
+  h1 { margin: 6px 0 0; font-weight: 300; font-size: 26px; letter-spacing: 8px; color: var(--cyan); }
+  canvas { width: 100%; max-width: 420px; height: auto; aspect-ratio: 500 / 350; }
+  #estado { font-weight: 600; font-size: 14px; letter-spacing: 1px; text-align: center; min-height: 20px; }
+  #botones { display: flex; gap: 10px; margin: 14px 0; width: 100%; max-width: 420px; }
+  button { font: inherit; color: var(--cyan); background: var(--panel); border: 1px solid var(--dim); border-radius: 10px; padding: 12px 16px; cursor: pointer; }
+  button:active { background: var(--dim); }
+  #btn { flex: 1; font-weight: 600; letter-spacing: 1px; }
+  #btn.on { color: #ff6b81; border-color: #5a2230; }
+  #log { flex: 1; width: 100%; max-width: 420px; min-height: 80px; overflow-y: auto; background: var(--panel); border: 1px solid var(--dim); border-radius: 10px; padding: 10px 12px; font: 12px/1.45 Consolas, monospace; }
+  #log .tu { color: #fff; } #log .aurora { color: var(--cyan); } #log .sis { color: var(--tenue); }
+  dialog { background: var(--panel); color: var(--texto); border: 1px solid var(--dim); border-radius: 12px; width: min(92vw, 420px); }
+  dialog::backdrop { background: #000a; }
+  label { display: block; font-size: 11px; letter-spacing: 1px; color: var(--tenue); margin: 12px 0 4px; }
+  input, select { width: 100%; font: inherit; color: var(--texto); background: var(--bg); border: 1px solid var(--dim); border-radius: 8px; padding: 10px; }
+  .fila { display: flex; gap: 8px; margin-top: 16px; } .fila button { flex: 1; }
+  small { display: block; margin-top: 10px; color: var(--tenue); font-size: 11px; line-height: 1.4; }
+</style>
+</head>
+<body>
+  <h1>AURORA</h1>
+  <canvas id="orbe" width="500" height="350"></canvas>
+  <div id="estado"></div>
+  <div id="botones">
+    <button id="btn">Activar Aurora</button>
+    <button id="ajustes" aria-label="Ajustes">⚙</button>
+  </div>
+  <div id="log" aria-live="polite"></div>
+
+  <dialog id="dlg">
+    <form method="dialog">
+      <strong>Ajustes</strong>
+      <label for="key">CLAVE DE GROQ (console.groq.com)</label>
+      <input id="key" type="password" autocomplete="off" placeholder="gsk_...">
+      <label for="modelo">MODELO</label>
+      <input id="modelo" autocomplete="off">
+      <label for="voz">VOZ</label>
+      <select id="voz"></select>
+      <small>La clave se guarda solo en este dispositivo (nunca se sube a ningún sitio salvo a Groq).</small>
+      <div class="fila">
+        <button type="button" id="probar">Probar voz</button>
+        <button id="guardar" value="ok">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="logica.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+# Aurora para Android (app web instalable)
+
+Android no ejecuta programas de un USB y la versión de escritorio no corre allí, así que esta versión es una
+**app web (PWA)**: se abre en Chrome y se instala en la pantalla de inicio como una app. Funciona igual en
+cualquier móvil, tablet o PC con Chrome/Edge. No hay nada que compilar.
+
+Reutiliza lo de `../dev`: palabra «Aurora», modo «hazlo / eso es todo», pausa con «¿Esa es tu pregunta?»,
+saludos, modo tutor y el mismo diseño futurista.
+
+## Archivos
+- `index.html`, `app.js`: interfaz, micrófono, voz y llamadas a Groq.
+- `logica.js`: la lógica de conversación (equivale a `dev/main.py`). `node test.js` la prueba.
+- `manifest.webmanifest`, `icon-*.png`: para instalarla como app.
+
+## Probarla en el PC (30 segundos)
+    cd android
+    python -m http.server 8000
+Abre `http://localhost:8000` en Chrome. Pulsa ⚙, pega tu clave de Groq y toca «Activar Aurora».
+
+## Usarla en el móvil
+El micrófono solo funciona con **HTTPS**, así que la carpeta hay que publicarla en algún sitio gratuito.
+Lo más fácil: arrastra la carpeta `android` a https://app.netlify.com/drop (no pide cuenta para probar) y
+abre el enlace `https://….netlify.app` en Chrome del móvil. También sirve GitHub Pages o Cloudflare Pages.
+
+1. Abre el enlace en Chrome → ⚙ → pega tu clave de Groq → Guardar.
+2. Menú de Chrome (⋮) → **Instalar app / Añadir a pantalla de inicio**. Desde ahí se abre como una app.
+3. Toca **Activar Aurora**, acepta el permiso del micrófono y di «Aurora».
+
+La clave de Groq se guarda solo en el navegador del dispositivo, no en los archivos publicados.
+Los archivos no contienen ningún secreto: se pueden publicar sin problema.
+
+## Diferencias con la versión de escritorio
+- **No arranca sola ni escucha en segundo plano:** la app debe estar abierta y con la pantalla encendida
+  (usa «wake lock» para que no se apague). Si cambias de app o bloqueas el móvil, el navegador corta el micrófono.
+- **Voz:** usa la voz en español del propio móvil (no edge-tts). Si suena masculina, elige otra en ⚙ → Voz.
+- **Búsqueda web:** usa la búsqueda integrada de Groq (gpt-oss) y gasta unos 3.500 tokens por búsqueda, con un
+  tope de 8.000 por minuto en el plan gratuito: unas 2 búsquedas por minuto.
+- **Sin panel de cupo:** el navegador no puede leer los límites de Groq; míralos en console.groq.com.
+- **Cada frase se transcribe en Groq** (Whisper), igual que en escritorio, y cuenta para el límite diario.

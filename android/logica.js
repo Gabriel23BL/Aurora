@@ -1,0 +1,197 @@
+/* Lógica pura de Aurora (sin DOM ni audio): se prueba con `node test.js`.
+   Es el equivalente en JavaScript de dev/main.py y dev/cerebro.py. */
+(function (g) {
+  'use strict';
+
+  const LIMPIAR = /^[\s,.:;!?¿¡]+|[\s,.:;!?¿¡]+$/g;
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); // sin acentos
+  const palabras = s => norm(s).replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(Boolean);
+
+  // ---- Palabras de cierre ----
+  const CIERRES = ['hazlo', 'eso es todo'];
+  function quitarCierre(texto) {
+    const n = norm(texto); // misma longitud que texto: los índices coinciden
+    for (const c of CIERRES) {
+      const i = n.indexOf(c);
+      if (i >= 0) return [(texto.slice(0, i) + texto.slice(i + c.length)).replace(LIMPIAR, ''), true];
+    }
+    return [texto.replace(LIMPIAR, ''), false];
+  }
+
+  // ---- Saludos ----
+  const SALUDO_CLAVE = new Set(['hola', 'hey', 'ey', 'saludos', 'buenas', 'buenos', 'buen', 'oye']);
+  const SALUDO_RELLENO = new Set(['dias', 'dia', 'tardes', 'noches', 'que', 'tal', 'como', 'estas', 'todo',
+    'va', 'hoy', 'aurora', 'amiga']);
+  const SALUDOS = [
+    '{m}. Qué gusto escucharte. ¿Qué vamos a hacer hoy?',
+    '{m}. Todos mis sistemas están en línea. Cuéntame, ¿en qué te puedo ayudar?',
+    '¡Hola! {m}. Estoy lista para lo que necesites. ¿Qué vamos a hacer hoy?',
+    '{m}. Un placer saludarte. Cuéntame, ¿en qué te puedo ayudar hoy?',
+  ];
+  function esSaludo(texto) {
+    const p = palabras(quitarCierre(texto)[0]);
+    return p.some(w => SALUDO_CLAVE.has(w)) && p.every(w => SALUDO_CLAVE.has(w) || SALUDO_RELLENO.has(w));
+  }
+  function saludo(hora) {
+    const m = hora < 12 ? 'Buenos días' : hora < 19 ? 'Buenas tardes' : 'Buenas noches';
+    return SALUDOS[Math.floor(Math.random() * SALUDOS.length)].replace('{m}', m);
+  }
+
+  // ---- Confirmación "¿Esa es tu pregunta?" ----
+  const SI = new Set(['si', 'claro', 'correcto', 'exacto', 'afirmativo', 'dale', 'adelante', 'ok', 'vale',
+    'perfecto', 'asi']);
+  function clasificar(resp) {
+    const p = palabras(resp);
+    if (SI.has(p[0]) || norm(resp).replace(LIMPIAR, '').startsWith('eso es')) return { tipo: 'si' };
+    if (p[0] === 'no') { // "no, agrega el clima" -> resto = "agrega el clima"
+      return { tipo: 'no', resto: resp.replace(/^[\s,.:;!?¿¡]*no\b[\s,.:;!?¿¡]*/i, '').replace(LIMPIAR, '') };
+    }
+    return { tipo: 'otro' };
+  }
+
+  // ---- Modo tutor ----
+  const TUTOR = /necesit|explic|ensen|aprend|tutorial|guiame|paso a paso|ayudame a entender|como (se |puedo |hago |funciona)/;
+  const esTutor = texto => TUTOR.test(norm(texto));
+
+  const PERSONALIDAD = `Eres Aurora, una asistente personal por voz al estilo de JARVIS, con voz femenina.
+Eres inteligente, cortés, precisa y con un toque sutil de asistente de ingeniería.
+Hablas siempre en español y en femenino. Tus respuestas se escuchan, no se leen:
+- Máximo 2 o 3 frases cortas, directas.
+- Sin listas, viñetas, markdown, emojis, URLs ni símbolos. Escribe números y unidades como se dicen.
+- Si necesitas datos actuales (noticias, clima, precios, eventos), usa la búsqueda web y resume lo esencial.
+- No inventes datos; si no lo sabes, dilo.
+Al usuario trátalo de forma respetuosa y cercana.`;
+
+  const MODO_TUTOR = `
+MODO TUTOR (activo en esta respuesta): el usuario quiere aprender o entender algo, así que ignora el límite de brevedad.
+- Sé paciente y explica paso por paso, anunciando cada paso en voz alta: "Primero...", "Segundo...", "Por último...".
+- Añade un ejemplo sencillo contado con palabras. Si hay código, descríbelo hablando, sin leer símbolos ni llaves.
+- Usa un máximo de 10 frases, claras y sin relleno.
+- Termina SIEMPRE preguntando: "¿Tienes alguna duda al respecto?".`;
+
+  // ---- Texto hacia la voz ----
+  const limpiarCitas = t => t.replace(/【[^】]*】/g, ''); // marcas de cita de la búsqueda web
+  const limpiarParaVoz = t => limpiarCitas(t).replace(/https?:\/\/\S+/g, '').replace(/[*_#`>|~[\]]/g, '');
+  function trocear(texto, max = 180) { // el TTS del navegador se corta con textos largos
+    const out = []; let cur = '';
+    for (const f of texto.split(/(?<=[.!?…])\s+/)) {
+      if (cur && (cur + ' ' + f).length > max) { out.push(cur); cur = f; } else cur = (cur + ' ' + f).trim();
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+
+  // ---- Audio ----
+  const rms = d => { let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i]; return Math.sqrt(s / d.length); };
+  function aWav(chunks, sr) { // Float32 -> WAV de 16 bits mono, para enviarlo a Whisper
+    const n = chunks.reduce((a, c) => a + c.length, 0);
+    const v = new DataView(new ArrayBuffer(44 + n * 2));
+    const t = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    t(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); t(8, 'WAVE'); t(12, 'fmt '); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
+    v.setUint16(32, 2, true); v.setUint16(34, 16, true); t(36, 'data'); v.setUint32(40, n * 2, true);
+    let o = 44;
+    for (const c of chunks) for (let i = 0; i < c.length; i++, o += 2) {
+      const x = Math.max(-1, Math.min(1, c[i]));
+      v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7fff, true);
+    }
+    return v.buffer;
+  }
+
+  // ---- Flujo de conversación (equivale al bucle de dev/main.py) ----
+  // io: { escuchar(esperaMax)->Promise<string>, hablar(t), pensar(t)->Promise<string>, recordar(u,a),
+  //       log(texto, clase), fase(nombre), recopilando(bool), activo()->bool, wake }
+  const PAUSA = 0.3;      // s extra de silencio tras cerrar una frase (+1.6 s de VAD + transcripción ≈ 2-3 s)
+  function crearFlujo(io) {
+    async function recoger(texto) {
+      const partes = [];
+      io.recopilando(true);
+      try {
+        while (true) {
+          const [parte, listo] = quitarCierre(texto);
+          if (parte) partes.push(parte);
+          if (listo) break;
+          texto = await io.escuchar(PAUSA);
+          if (texto) { io.log('Tú: ' + texto, 'tu'); continue; }
+          if (!io.activo()) break;
+          await io.hablar('¿Esa es tu pregunta?');
+          const resp = await io.escuchar(8);
+          if (!resp) break; // sin respuesta: se ejecuta lo dicho
+          io.log('Tú: ' + resp, 'tu');
+          const c = clasificar(resp);
+          if (c.tipo === 'si') break;
+          if (c.tipo === 'no') {
+            texto = c.resto;
+            if (!texto) {
+              await io.hablar('Cuéntame, ¿qué más le agregamos a tu pregunta?');
+              texto = await io.escuchar(20);
+              if (!texto) break;
+              io.log('Tú: ' + texto, 'tu');
+            }
+          } else texto = resp; // ni sí ni no: continúa la pregunta
+        }
+      } finally { io.recopilando(false); }
+      return partes.join(' ');
+    }
+
+    async function responder(orden) {
+      try {
+        io.fase('pensando');
+        await io.hablar(await io.pensar(orden));
+      } catch (e) {
+        io.log('[error] ' + e.message, 'sis');
+        await io.hablar(e.status === 429
+          ? 'He alcanzado el límite de uso. Espera un momento e inténtalo de nuevo.'
+          : 'Tengo un problema de conexión. Inténtalo de nuevo en un momento.');
+      }
+    }
+
+    async function saludar() {
+      const frase = saludo(new Date().getHours());
+      io.recordar('Hola', frase);
+      await io.hablar(frase);
+    }
+
+    async function atender(orden) {
+      if (esSaludo(orden)) await saludar();
+      else { orden = await recoger(orden); if (orden) await responder(orden); }
+    }
+
+    async function bucle() {
+      io.log(`Aurora lista. Di '${io.wake}' para activarla.`, 'sis');
+      while (io.activo()) {
+        const oido = await io.escuchar();
+        if (!oido || !norm(oido).includes(io.wake)) {
+          if (oido) io.log(`(oído, sin '${io.wake}'): ${oido}`, 'sis');
+          continue;
+        }
+        io.log('Tú: ' + oido, 'tu');
+        const n = norm(oido), i = n.indexOf(io.wake);
+        const antes = oido.slice(0, i), despues = oido.slice(i + io.wake.length); // texto original, con acentos
+        let orden = despues.replace(LIMPIAR, '');
+        if (esSaludo(antes + ' ' + despues)) await saludar();
+        else {
+          if (orden.length < 3) {
+            await io.hablar('Te escucho.');
+            orden = await io.escuchar(8);
+            if (!orden) continue;
+            io.log('Tú: ' + orden, 'tu');
+          }
+          await atender(orden);
+        }
+        // Seguimiento sin repetir el nombre, hasta 10 s de silencio.
+        let sig;
+        while (io.activo() && (sig = await io.escuchar(10))) {
+          io.log('Tú: ' + sig, 'tu');
+          await atender(sig);
+        }
+      }
+    }
+
+    return { recoger, responder, saludar, atender, bucle };
+  }
+
+  g.Aurora = { norm, quitarCierre, esSaludo, saludo, clasificar, esTutor, PERSONALIDAD, MODO_TUTOR,
+    limpiarCitas, limpiarParaVoz, trocear, rms, aWav, crearFlujo };
+  if (typeof module !== 'undefined') module.exports = g.Aurora;
+})(typeof window !== 'undefined' ? window : globalThis);

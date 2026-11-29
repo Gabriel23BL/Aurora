@@ -2,12 +2,15 @@
 import os
 import random
 import re
+import sys
 import unicodedata
 from datetime import datetime
 
 from dotenv import load_dotenv
 
-load_dotenv()  # debe ir ANTES de importar voz/cerebro (leen el entorno)
+# El .env vive junto al programa (carpeta del .exe si está empaquetado, o de main.py en desarrollo).
+BASE = os.path.dirname(sys.executable if getattr(sys, "frozen", False) else os.path.abspath(__file__))
+load_dotenv(os.path.join(BASE, ".env"))  # debe ir ANTES de importar voz/cerebro (leen el entorno)
 
 import cerebro
 import gui
