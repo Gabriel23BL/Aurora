@@ -174,7 +174,7 @@
   document.addEventListener('visibilitychange', () => { if (activo && !document.hidden) pedirWakeLock(); });
 
   async function iniciar() {
-    if (!cfg.key) { log('Primero pega tu clave de Groq en Ajustes (⚙).'); $('dlg').showModal(); return; }
+    if (!cfg.key) { log('Primero pega tu clave de Groq en Ajustes (⚙).'); abrirAjustes(); return; }
     try { await iniciarAudio(); } catch (e) { log('No pude usar el micrófono: ' + e.message); return; }
     speechSynthesis.speak(new SpeechSynthesisUtterance('')); // desbloquea la voz en móviles
     activo = true; $('btn').textContent = 'Detener'; $('btn').classList.add('on');
@@ -204,7 +204,8 @@
     sel.value = cfg.voz;
   }
   speechSynthesis.onvoiceschanged = llenarVoces; llenarVoces();
-  $('ajustes').onclick = () => { $('key').value = cfg.key; $('modelo').value = cfg.modelo; llenarVoces(); $('dlg').showModal(); };
+  function abrirAjustes() { $('key').value = cfg.key; $('modelo').value = cfg.modelo; llenarVoces(); $('dlg').showModal(); }
+  $('ajustes').onclick = abrirAjustes;
   $('guardar').onclick = () => {
     cfg.key = $('key').value.trim(); cfg.modelo = $('modelo').value.trim() || 'openai/gpt-oss-120b'; cfg.voz = $('voz').value;
     LS.set('aurora_key', cfg.key); LS.set('aurora_modelo', cfg.modelo); LS.set('aurora_voz', cfg.voz);
