@@ -1,6 +1,10 @@
-// Prueba rápida de la lógica:  node test.js
-const assert = require('assert');
-const A = require('./logica.js');
+// Prueba rápida del modelo (lógica pura):  node js/test.js
+import assert from 'assert';
+import * as reglas from './modelo/reglas.js';
+import * as audio from './modelo/audio.js';
+import * as conversacion from './modelo/conversacion.js';
+
+const A = { ...reglas, ...audio, ...conversacion };
 
 // Cierres, saludos, tutor, confirmación
 assert.deepStrictEqual(A.quitarCierre('Qué hora es en Tokio, hazlo.'), ['Qué hora es en Tokio', true]);
@@ -100,5 +104,13 @@ function simular(entradas) {
   assert(io.dicho.includes('¿Esa es tu pregunta?'));
   io.dicho.length = 0; await flujo.responder('x'); io.dicho.length = 0;
   await flujo.atender('Sí, tengo una duda'); assert(A.CONTINUAR.includes(io.dicho[0]));
+  // «Gracias, Aurora» (con o sin pregunta pendiente) se contesta con cortesía, sin «¿Esa es tu pregunta?»
+  for (const s of ['Gracias, Aurora.', 'Muchas gracias', 'Gracias', 'Ok', 'Perfecto, gracias']) assert(A.esAcuse(s), s);
+  for (const s of ['gracias, dime la hora', 'ok, qué hora es', 'hola', '']) assert(!A.esAcuse(s), s);
+  io = simular([]); io.pensar = async () => 'Así funciona. ¿Tienes alguna duda?';
+  flujo = A.crearFlujo(io);
+  await flujo.responder('x'); await flujo.atender('No Aurora.'); io.dicho.length = 0;
+  await flujo.atender('Gracias, Aurora.');
+  assert.strictEqual(io.dicho.length, 1); assert(A.DE_NADA.includes(io.dicho[0]));
   console.log('OK');
 })().catch(e => { console.error(e); process.exit(1); });

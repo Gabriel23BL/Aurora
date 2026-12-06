@@ -1,4 +1,5 @@
-"""Ventana de Aurora (estilo HUD futurista): orbe animado, medidor circular, selector de micro y registro."""
+"""Adaptador de la interfaz: ventana de Aurora (estilo HUD futurista) con orbe animado, medidor circular, selector de micro y registro.
+Solo lee el Estado y le pide al oído cambiar de micrófono; no conoce Groq ni la conversación."""
 import math
 import os
 import queue
@@ -10,12 +11,12 @@ from tkinter import ttk
 
 import sounddevice as sd
 
-import voz
-
 # Paleta
 BG, PANEL, DIM = "#050b14", "#0a1626", "#17304a"
 CYAN, TEXTO = "#00e5ff", "#9fe8f5"
 ALERTA = "#ff3355"
+_RECURSOS = os.path.join(getattr(sys, "_MEIPASS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")),
+                         "recursos", "aurora.png")
 
 # fase -> (texto, color, velocidad de giro)
 FASES = {
@@ -40,9 +41,9 @@ def _escala(x):  # raíz cuadrada: así las voces bajas también se ven
     return min(1.0, (x / 0.05) ** 0.5)
 
 
-def _texto_cupo():
+def _texto_cupo(estado):
     """Cupo restante de Groq: tokens por minuto y peticiones por día (cerebro y oído)."""
-    lim = voz.estado["limites"]
+    lim = estado.limites
     par = lambda d, k: f"{d[f'remaining-{k}']}/{d[f'limit-{k}']}" if d.get(f"remaining-{k}") else "--"
     llm, stt = lim.get("llm", {}), lim.get("stt", {})
     if not llm and not stt:
@@ -58,7 +59,7 @@ def _microfonos():
             if d["max_input_channels"] > 0 and apis[d["hostapi"]]["name"] in ("MME", "Windows DirectSound")}
 
 
-def lanzar(bucle):
+def lanzar(bucle, estado, oido):
     """Ejecuta `bucle` (el bucle de Aurora) en segundo plano y muestra la ventana."""
     cola = queue.Queue()
 
@@ -78,7 +79,7 @@ def lanzar(bucle):
     raiz.title("Aurora")
     logo = None
     try:  # logo (junto al .exe empaquetado o a gui.py): icono de la ventana y núcleo del orbe
-        logo = tk.PhotoImage(file=os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__))), "aurora.png"))
+        logo = tk.PhotoImage(file=_RECURSOS)
         raiz.iconphoto(True, logo)
     except Exception:
         pass
@@ -113,7 +114,7 @@ def lanzar(bucle):
     sel.pack(pady=(2, 8))
 
     def cambiar(_):
-        voz.DISPOSITIVO = micros[sel.get()]
+        oido.dispositivo = micros[sel.get()]
         print(f"[micro] cambiando a: {sel.get()}  (silencio 1 s)")
 
     sel.bind("<<ComboboxSelected>>", cambiar)
@@ -146,9 +147,9 @@ def lanzar(bucle):
         log.config(state="disabled")
 
     def dibujar():
-        fase = voz.estado["fase"]
+        fase = estado.fase
         texto, col, vel = FASES.get(fase, FASES["esperando"])
-        if fase == "esperando" and voz.estado.get("recopilando"):  # esperando la palabra de cierre
+        if fase == "esperando" and estado.recopilando:  # esperando la palabra de cierre
             texto, col, vel = "ESCUCHANDO  ·  DI «HAZLO» O HAZ UNA PAUSA", "#00ff9c", 1.0
         anim["ang"] = (anim["ang"] + vel) % 360
         anim["t"] += 0.12
@@ -158,13 +159,13 @@ def lanzar(bucle):
         if fase in ("pensando", "transcribiendo", "hablando"):
             objetivo = 0.35 + 0.3 * math.sin(t * 2.2) ** 2
         else:
-            objetivo = _escala(voz.estado["nivel"])
+            objetivo = _escala(estado.nivel)
         anim["nivel"] += (objetivo - anim["nivel"]) * 0.35
         lvl = anim["nivel"]
 
         lienzo.delete("all")
         # Medidor circular de volumen (marcas) + línea roja del umbral
-        umbral = int(_escala(voz.UMBRAL) * TICKS)
+        umbral = int(_escala(oido.umbral) * TICKS)
         encendidas = int(lvl * TICKS)
         for i in range(TICKS):
             a = math.radians(-90 + i * 360 / TICKS)
@@ -196,7 +197,7 @@ def lanzar(bucle):
                                fill=_mezcla(col, "#ffffff", 0.55), outline="")
 
         estado.config(text=texto, fg=col)
-        cupo.config(text=_texto_cupo())
+        cupo.config(text=_texto_cupo(estado))
         volcar_log()
         raiz.after(33, dibujar)
 

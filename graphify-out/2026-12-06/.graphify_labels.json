@@ -11,5 +11,15 @@
   "9": "README.md",
   "10": "[ruta].js",
   "11": "sw.js",
-  "12": "construir.ps1"
+  "12": "construir.ps1",
+  "13": "test.js",
+  "14": "gui_tk.py",
+  "15": "cerebro_groq.py",
+  "16": "package.json",
+  "17": "__init__.py",
+  "18": "README.md",
+  "19": "01-entorno.ps1",
+  "20": "02-dependencias.ps1",
+  "21": "03-empaquetar.ps1",
+  "22": "04-configuracion.ps1"
 }

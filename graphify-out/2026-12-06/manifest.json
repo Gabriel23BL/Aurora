@@ -1,7 +1,7 @@
 {
   ".claude/settings.local.json": {
-    "mtime": 1796567795.805799,
-    "ast_hash": "f302a736fff79b8ed7a66ea1e4fe68b7",
+    "mtime": 1796570206.229676,
+    "ast_hash": "f4efa1b920fb5ac02229612fe8909bbb",
     "semantic_hash": ""
   },
   "android/api/groq/[ruta].js": {
@@ -9,24 +9,9 @@
     "ast_hash": "fb1961bd1a87479e2c0a7dadf9bfbf0e",
     "semantic_hash": ""
   },
-  "android/app.js": {
-    "mtime": 1796567790.043263,
-    "ast_hash": "dd03e594cf6150071128aff8394daac8",
-    "semantic_hash": ""
-  },
-  "android/logica.js": {
-    "mtime": 1796567896.3753986,
-    "ast_hash": "de470b31a00598bc9a5f813d39beb403",
-    "semantic_hash": ""
-  },
   "android/sw.js": {
     "mtime": 1795926800.2062812,
     "ast_hash": "865beeafac4e224842ecc1c67483e31c",
-    "semantic_hash": ""
-  },
-  "android/test.js": {
-    "mtime": 1796567900.8112907,
-    "ast_hash": "83231bdee3d494de2f26857bd92a6461",
     "semantic_hash": ""
   },
   "android/vercel.json": {
@@ -34,49 +19,29 @@
     "ast_hash": "9b3a86e8c2b27837eba2841d007c76cd",
     "semantic_hash": ""
   },
-  "dev/cerebro.py": {
-    "mtime": 1795920928.0818696,
-    "ast_hash": "7dff8179f6fdad0d7c77f8ad527cb4d3",
-    "semantic_hash": ""
-  },
-  "dev/gui.py": {
-    "mtime": 1796567638.5508878,
-    "ast_hash": "724a7cc46bc2ecfadc930eac07c2a35f",
-    "semantic_hash": ""
-  },
-  "dev/herramientas.py": {
-    "mtime": 1795915096.9443748,
-    "ast_hash": "8102b4b67688cfd3dbca134b7c609692",
-    "semantic_hash": ""
-  },
   "dev/main.py": {
-    "mtime": 1796567919.1669326,
-    "ast_hash": "22295e34ab27547724640d14743f72ff",
-    "semantic_hash": ""
-  },
-  "dev/voz.py": {
-    "mtime": 1796567938.9595969,
-    "ast_hash": "2a43249bcbfe11136b6229a9932b968e",
+    "mtime": 1796570086.4909115,
+    "ast_hash": "450861c997a8345b0790eefc9f19a820",
     "semantic_hash": ""
   },
   "windows/construir.ps1": {
-    "mtime": 1796567480.0934496,
-    "ast_hash": "ef8b6475cfcc8bc37191ba355dc3511a",
+    "mtime": 1796570133.0640929,
+    "ast_hash": "9598d8270511a7818ae5da2b8858bda3",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795919412.9701488,
-    "ast_hash": "a155e10ea7c4371a61ec286d2a7b811f",
+    "mtime": 1796570361.415155,
+    "ast_hash": "900de3be4d70d1f98d70bd8df8446aac",
     "semantic_hash": ""
   },
   "android/README.md": {
-    "mtime": 1795927174.4730167,
-    "ast_hash": "fb9de2d8239388afd5ba3c99478252aa",
+    "mtime": 1796570361.6402256,
+    "ast_hash": "b06d61b5bb63c7aa22ded8b4f7137984",
     "semantic_hash": ""
   },
   "android/index.html": {
-    "mtime": 1796567607.0605047,
-    "ast_hash": "94e6de8ddd8767f916104ba29c13eb1b",
+    "mtime": 1796570305.9769967,
+    "ast_hash": "d08539a0328bd9dbaa9a260d781e43ff",
     "semantic_hash": ""
   },
   "dev/requirements.txt": {
@@ -85,8 +50,8 @@
     "semantic_hash": ""
   },
   "windows/README.md": {
-    "mtime": 1795923552.615927,
-    "ast_hash": "662e95ad5547872637b6c31b1be1c222",
+    "mtime": 1796570361.641223,
+    "ast_hash": "31ad29e9b30effcec24bc033958a4cf8",
     "semantic_hash": ""
   },
   "android/icon-192.png": {
@@ -104,14 +69,204 @@
     "ast_hash": "25c242bb30a8ad3b3081026071b42ab8",
     "semantic_hash": ""
   },
-  "dev/aurora.png": {
-    "mtime": 1796567479.9158676,
-    "ast_hash": "2a6aff9de79bc3440ec5882919c3e563",
-    "semantic_hash": ""
-  },
   "public/img/aurora.icon.png": {
     "mtime": 1796567291.5159314,
     "ast_hash": "3a0f8430441a8d7b7c2468f25f84d1eb",
+    "semantic_hash": ""
+  },
+  "android/js/controlador.js": {
+    "mtime": 1796570305.7421038,
+    "ast_hash": "c9363dc53de9b6c01d2e92332ac1dfbf",
+    "semantic_hash": ""
+  },
+  "android/js/main.js": {
+    "mtime": 1796570305.804838,
+    "ast_hash": "68f8f3f4bfa6ec8e4386ac7af687ce1a",
+    "semantic_hash": ""
+  },
+  "android/js/modelo/audio.js": {
+    "mtime": 1796570196.887933,
+    "ast_hash": "12984eb339199ef3994313f56bbff5d3",
+    "semantic_hash": ""
+  },
+  "android/js/modelo/conversacion.js": {
+    "mtime": 1796570196.889102,
+    "ast_hash": "e1045b0a33010af6cfd504e8a5796a5f",
+    "semantic_hash": ""
+  },
+  "android/js/modelo/estado.js": {
+    "mtime": 1796570226.8444443,
+    "ast_hash": "67fa13fa3e0266c2f157e138d20fccbc",
+    "semantic_hash": ""
+  },
+  "android/js/modelo/personalidad.js": {
+    "mtime": 1796570196.8859377,
+    "ast_hash": "a0918e474187ffb678974592b81ca432",
+    "semantic_hash": ""
+  },
+  "android/js/modelo/reglas.js": {
+    "mtime": 1796570196.8855221,
+    "ast_hash": "f8650f403f50fa3ab4b54e2996fdc458",
+    "semantic_hash": ""
+  },
+  "android/js/package.json": {
+    "mtime": 1796570206.449935,
+    "ast_hash": "a8ff303f9dfceb21d9cce40d8542fc20",
+    "semantic_hash": ""
+  },
+  "android/js/servicios/cerebro.js": {
+    "mtime": 1796570234.2306411,
+    "ast_hash": "7772164854aea27a5c4495051de857c9",
+    "semantic_hash": ""
+  },
+  "android/js/servicios/groq.js": {
+    "mtime": 1796570231.2528908,
+    "ast_hash": "c71049dc383662fd556a5d4fba23e741",
+    "semantic_hash": ""
+  },
+  "android/js/servicios/microfono.js": {
+    "mtime": 1796570244.1967921,
+    "ast_hash": "2a4264aac6d8a51f1ffe111d99f03fd6",
+    "semantic_hash": ""
+  },
+  "android/js/servicios/segundoplano.js": {
+    "mtime": 1796570255.4381928,
+    "ast_hash": "25e1f68f9a494458adf702d42d0ac782",
+    "semantic_hash": ""
+  },
+  "android/js/servicios/voz.js": {
+    "mtime": 1796570248.6426218,
+    "ast_hash": "0662d723b78548f328ea7b8ac8f3d471",
+    "semantic_hash": ""
+  },
+  "android/js/test.js": {
+    "mtime": 1796570206.5959785,
+    "ast_hash": "c1a9b034f3ead5a56b5ba93924ae9428",
+    "semantic_hash": ""
+  },
+  "android/js/vista/ajustes.js": {
+    "mtime": 1796570305.680758,
+    "ast_hash": "82581927e31f68bb79e2221a3d90a5e1",
+    "semantic_hash": ""
+  },
+  "android/js/vista/flotante.js": {
+    "mtime": 1796570282.071414,
+    "ast_hash": "4de361757c87ce91d51dd7601cd7c9b5",
+    "semantic_hash": ""
+  },
+  "android/js/vista/log.js": {
+    "mtime": 1796570305.5582452,
+    "ast_hash": "0f6d6118b9b1880806d816b5d78b74b1",
+    "semantic_hash": ""
+  },
+  "android/js/vista/orbe.js": {
+    "mtime": 1796570282.0693254,
+    "ast_hash": "55b76e5f1d322a7301e4687c8e836dc6",
+    "semantic_hash": ""
+  },
+  "android/js/vista/panel.js": {
+    "mtime": 1796570305.6157634,
+    "ast_hash": "bbe5da4044a698bf2abf6f743f675768",
+    "semantic_hash": ""
+  },
+  "dev/aurora/__init__.py": {
+    "mtime": 1796570017.4630368,
+    "ast_hash": "f95a4981fbb97cb9596631b3b4515e09",
+    "semantic_hash": ""
+  },
+  "dev/aurora/adaptadores/__init__.py": {
+    "mtime": 1796570017.566076,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "dev/aurora/adaptadores/cerebro_groq.py": {
+    "mtime": 1796570064.9104989,
+    "ast_hash": "9cd1c18106ed8285c93689de5195de28",
+    "semantic_hash": ""
+  },
+  "dev/aurora/adaptadores/gui_tk.py": {
+    "mtime": 1796570079.9468913,
+    "ast_hash": "8a3edcdba7ec5ab75756be2ef22816bc",
+    "semantic_hash": ""
+  },
+  "dev/aurora/adaptadores/herramientas.py": {
+    "mtime": 1795915096.9443748,
+    "ast_hash": "8102b4b67688cfd3dbca134b7c609692",
+    "semantic_hash": ""
+  },
+  "dev/aurora/adaptadores/oido_whisper.py": {
+    "mtime": 1796570055.9639597,
+    "ast_hash": "f1620d8a0c79d84d1c0516c10495ca85",
+    "semantic_hash": ""
+  },
+  "dev/aurora/adaptadores/voz_edge.py": {
+    "mtime": 1796570060.0338953,
+    "ast_hash": "36b9fdc54e4c740ed032c3a04ea992ea",
+    "semantic_hash": ""
+  },
+  "dev/aurora/dominio/__init__.py": {
+    "mtime": 1796570017.5031583,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "dev/aurora/dominio/conversacion.py": {
+    "mtime": 1796570110.1113038,
+    "ast_hash": "cb2099adbfbc752fc46fc16c5196b118",
+    "semantic_hash": ""
+  },
+  "dev/aurora/dominio/estado.py": {
+    "mtime": 1796570017.657125,
+    "ast_hash": "793716e483f4b53534ef4bf42dc15152",
+    "semantic_hash": ""
+  },
+  "dev/aurora/dominio/personalidad.py": {
+    "mtime": 1796570017.4189014,
+    "ast_hash": "c1d8e02970903d870a4e8823218873dc",
+    "semantic_hash": ""
+  },
+  "dev/aurora/dominio/puertos.py": {
+    "mtime": 1796570017.7141798,
+    "ast_hash": "0a05b2ad648d84f2884a0d38640d3d78",
+    "semantic_hash": ""
+  },
+  "dev/aurora/dominio/reglas.py": {
+    "mtime": 1796570032.2527084,
+    "ast_hash": "174a6483454bdcf6cc02092826399de6",
+    "semantic_hash": ""
+  },
+  "dev/tests/test_dominio.py": {
+    "mtime": 1796570099.867094,
+    "ast_hash": "286cbf0d07e6ac448a3a56975f7cb6d8",
+    "semantic_hash": ""
+  },
+  "windows/pasos/01-entorno.ps1": {
+    "mtime": 1796570133.1417305,
+    "ast_hash": "85c7e0625033a82e854fab07ef1a8832",
+    "semantic_hash": ""
+  },
+  "windows/pasos/02-dependencias.ps1": {
+    "mtime": 1796570133.176237,
+    "ast_hash": "466b1bb1a80180d4fe27f827d4d4cbb5",
+    "semantic_hash": ""
+  },
+  "windows/pasos/03-empaquetar.ps1": {
+    "mtime": 1796570133.23325,
+    "ast_hash": "98019ab3e23173042dee83cc5cf568dc",
+    "semantic_hash": ""
+  },
+  "windows/pasos/04-configuracion.ps1": {
+    "mtime": 1796570133.30773,
+    "ast_hash": "8e08bfccd642247db58435349a863b55",
+    "semantic_hash": ""
+  },
+  "dev/README.md": {
+    "mtime": 1796570361.475432,
+    "ast_hash": "f4af426b52f453590d94ef6e7ce80928",
+    "semantic_hash": ""
+  },
+  "dev/recursos/aurora.png": {
+    "mtime": 1796567479.9158676,
+    "ast_hash": "2a6aff9de79bc3440ec5882919c3e563",
     "semantic_hash": ""
   }
 }

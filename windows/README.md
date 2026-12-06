@@ -22,3 +22,8 @@ Tras cambiar el código en `dev`, ejecuta (necesita Python instalado en este equ
 Regenera `Aurora\` y conserva el `.env` que ya tenga.
 
 Si el antivirus avisa del `.exe`, es un falso positivo habitual de programas empaquetados con PyInstaller.
+
+## Cómo está organizado el compilador
+`construir.ps1` solo orquesta: ejecuta en orden de nombre cada archivo de `pasos\` (entorno, dependencias, empaquetado,
+configuración). `construir.ps1 -Listar` muestra los pasos sin compilar. Para añadir una etapa (firmar, comprimir…) suelta
+un `pasos\NN-nombre.ps1` que empiece con `param($Ctx)`.

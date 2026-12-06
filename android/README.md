@@ -7,10 +7,13 @@ cualquier móvil, tablet o PC con Chrome/Edge. No hay nada que compilar.
 Reutiliza lo de `../dev`: palabra «Aurora», modo «hazlo / eso es todo», pausa con «¿Esa es tu pregunta?»,
 saludos, modo tutor y el mismo diseño futurista.
 
-## Archivos
-- `index.html`, `app.js`: interfaz, micrófono, voz y llamadas a Groq.
-- `logica.js`: la lógica de conversación (equivale a `dev/main.py`). `node test.js` la prueba.
-- `manifest.webmanifest`, `icon-*.png`: para instalarla como app.
+## Arquitectura (MVC con módulos ES, sin compilar)
+- `index.html`, `css/estilos.css`: la página y sus estilos.
+- `js/modelo/`: estado y lógica pura (`reglas.js`, `conversacion.js`, `personalidad.js`, `audio.js`, `estado.js`). `node js/test.js` la prueba.
+- `js/vista/`: lo que se ve (`orbe.js`, `flotante.js`, `log.js`, `ajustes.js`, `panel.js`). Solo leen el estado.
+- `js/servicios/`: lo que toca el navegador y la red (`microfono.js`, `voz.js`, `groq.js`, `cerebro.js`, `segundoplano.js`).
+- `js/controlador.js`: conecta modelo, servicios y vista. `js/main.js` es el punto de entrada.
+- `sw.js`, `manifest.webmanifest`, `icon-*.png`, `logo.png`: para instalarla como app. `api/groq/`: reenvío a Groq en Vercel.
 
 ## Probarla en el PC (30 segundos)
     cd android

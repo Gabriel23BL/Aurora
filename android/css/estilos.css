@@ -1,0 +1,44 @@
+/* Vista: estilos de la PWA (tema futurista, paneles de vidrio, burbujas de chat). */
+:root { --bg:#050b14; --panel:#0a1626; --dim:#17304a; --cyan:#00e5ff; --texto:#9fe8f5; --tenue:#4f7a90; --vidrio:rgba(14,30,48,.55); --borde:rgba(120,200,230,.14); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; color: var(--texto); font-family: "Segoe UI", system-ui, sans-serif; }
+body { display: flex; flex-direction: column; align-items: center; overflow: hidden;
+  padding: max(12px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
+  background: radial-gradient(70% 45% at 85% 0%, rgba(124,140,255,.22), transparent 70%),
+              radial-gradient(60% 40% at 10% 10%, rgba(0,229,255,.16), transparent 70%),
+              radial-gradient(80% 50% at 50% 100%, rgba(0,255,156,.07), transparent 70%), var(--bg); }
+header { width: 100%; max-width: 440px; display: flex; align-items: center; gap: 10px; }
+header img { width: 34px; height: 34px; filter: drop-shadow(0 0 8px rgba(0,229,255,.45)); }
+h1 { margin: 0; flex: 1; font-weight: 300; font-size: 22px; letter-spacing: 9px; color: #e8fbff; text-shadow: 0 0 14px rgba(0,229,255,.55); }
+.icono { width: 42px; height: 42px; padding: 0; border-radius: 50%; font-size: 18px; line-height: 1; }
+canvas { width: 100%; max-width: 420px; height: auto; aspect-ratio: 500 / 350; margin-top: 4px; }
+#estado { font-weight: 600; font-size: 12px; letter-spacing: 2px; text-align: center; min-height: 30px; padding: 7px 16px; border-radius: 999px;
+  background: var(--vidrio); border: 1px solid var(--borde); backdrop-filter: blur(8px); transition: color .4s; }
+#botones { display: flex; gap: 10px; margin: 16px 0 12px; width: 100%; max-width: 440px; align-items: center; }
+button { font: inherit; color: var(--cyan); background: var(--vidrio); border: 1px solid var(--borde); border-radius: 999px; padding: 12px 18px;
+  cursor: pointer; backdrop-filter: blur(8px); transition: transform .12s, background .2s, box-shadow .2s; }
+button:hover { box-shadow: 0 0 14px rgba(0,229,255,.25); }
+button:active { transform: scale(.96); background: var(--dim); }
+#btn { flex: 1; font-weight: 600; letter-spacing: 2px; font-size: 15px; padding: 15px 18px; color: #041018;
+  background: linear-gradient(135deg, #00e5ff, #7c8cff); border: 0; box-shadow: 0 6px 22px rgba(0,229,255,.35); }
+#btn.on { color: #ff8da0; background: rgba(255,51,85,.12); border: 1px solid rgba(255,51,85,.45); box-shadow: 0 0 18px rgba(255,51,85,.25); }
+#log { flex: 1; width: 100%; max-width: 440px; min-height: 80px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 8px;
+  padding: 12px; border-radius: 18px; background: var(--vidrio); border: 1px solid var(--borde); backdrop-filter: blur(8px);
+  font-size: 14px; line-height: 1.45; scroll-behavior: smooth; }
+#log::-webkit-scrollbar { width: 4px; } #log::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 4px; }
+#log div { animation: entra .25s ease-out; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+@keyframes entra { from { opacity: 0; transform: translateY(6px); } }
+#log .tu { align-self: flex-end; max-width: 85%; color: #fff; padding: 8px 13px; border-radius: 16px 16px 4px 16px; background: rgba(124,140,255,.28); }
+#log .aurora { align-self: flex-start; max-width: 85%; color: #dffbff; padding: 8px 13px; border-radius: 16px 16px 16px 4px;
+  background: rgba(0,229,255,.12); border: 1px solid rgba(0,229,255,.22); }
+#log .sis { align-self: center; text-align: center; color: var(--tenue); font-size: 11px; letter-spacing: .3px; }
+dialog { background: #0b1828; color: var(--texto); border: 1px solid var(--borde); border-radius: 20px; width: min(92vw, 420px); padding: 20px;
+  box-shadow: 0 20px 60px #000a; }
+dialog::backdrop { background: #000b; backdrop-filter: blur(3px); }
+dialog strong { font-size: 17px; font-weight: 600; color: #e8fbff; }
+label { display: block; font-size: 11px; letter-spacing: 1.5px; color: var(--tenue); margin: 14px 0 5px; }
+input, select { width: 100%; font: inherit; color: var(--texto); background: var(--bg); border: 1px solid var(--dim); border-radius: 12px; padding: 11px 12px; }
+input:focus, select:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,229,255,.15); }
+.fila { display: flex; gap: 8px; margin-top: 16px; } .fila button { flex: 1; }
+#guardar, #permitir { color: #041018; background: linear-gradient(135deg, #00e5ff, #7c8cff); border: 0; font-weight: 600; }
+small { display: block; margin-top: 10px; color: var(--tenue); font-size: 11px; line-height: 1.5; }
