@@ -9,6 +9,61 @@ modelo de Groq y te contesta hablando. Tiene tres proyectos, y cada uno usa el p
 | [`android/`](android) | PWA instalable (HTML + JS, sin compilar) | **MVC** | Es sobre todo interfaz: el modelo guarda estado y lógica pura, la vista pinta el DOM y el canvas, el controlador los conecta con los servicios del navegador. Encaja con módulos ES nativos, sin framework ni bundler. |
 | [`windows/`](windows) | Empaquetado portable (`Aurora.exe`) | **Pipeline / Builder** | No tiene lógica de negocio, solo etapas ordenadas (entorno, dependencias, empaquetado, configuración). Cada etapa es un archivo; añadir una es soltar uno nuevo. |
 
+## Requisitos
+- **Clave de Groq** (gratis): créala en https://console.groq.com. La usan las tres versiones.
+- **Escritorio (`dev/`)**: Windows 10/11, Python 3.10 o superior, micrófono, altavoces e internet.
+- **Android (`android/`)**: Chrome o Edge. Para probarla en el PC solo hace falta Python (servidor local); no hay nada que compilar.
+- **Pruebas (opcional)**: Python para `dev/tests`, Node.js 18 o superior para `android/js/test.js`.
+
+## Instalación
+
+```powershell
+git clone <url-del-repositorio> Aurora
+cd Aurora
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+Luego crea `dev\.env` a partir de `dev\.env.example` y pega tu clave:
+
+```powershell
+Copy-Item dev\.env.example dev\.env
+notepad dev\.env
+```
+
+`requirements.txt` de la raíz reenvía a `dev/requirements.txt` (sounddevice, numpy, edge-tts, pygame, groq, ddgs, python-dotenv).
+
+## Ejecutar
+
+**Escritorio** (di «Aurora»; al arrancar quédate en silencio 1 segundo para calibrar el micrófono):
+
+```powershell
+python dev\main.py
+```
+
+**Android / PWA** en el PC (abre http://localhost:8000, pulsa ⚙, pega tu clave de Groq y toca «Activar Aurora»):
+
+```powershell
+cd android
+python -m http.server 8000
+```
+
+Para usarla en el móvil hay que publicar la carpeta `android/` con HTTPS (Vercel, Netlify…); ver [`android/README.md`](android/README.md).
+
+**Windows portable** (genera `windows\Aurora\Aurora.exe`; necesita Python en este equipo):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File windows\construir.ps1
+```
+
+**Pruebas:**
+
+```powershell
+python dev\tests\test_dominio.py
+node android\js\test.js
+```
+
 ## Mapa de equivalencias (dev ↔ android)
 
 | Concepto | dev (Python) | android (JS) |

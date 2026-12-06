@@ -1,0 +1,3 @@
+# Dependencias de Python de Aurora (versión de escritorio).  Instalar:  pip install -r requirements.txt
+# La lista real vive en dev/requirements.txt (la usa también windows/construir.ps1); aquí solo se reenvía.
+-r dev/requirements.txt
