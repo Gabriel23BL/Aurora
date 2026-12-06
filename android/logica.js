@@ -67,6 +67,29 @@
     return SALUDOS[Math.floor(Math.random() * SALUDOS.length)].replace('{m}', m);
   }
 
+  // ---- Respuesta a una pregunta de seguimiento ("¿Tienes alguna duda?" -> "No, Aurora" / "Sí, tengo una") ----
+  const palabrasSet = s => new Set(s.split(' '));
+  const NO_INI = palabrasSet('no nada ninguna ninguno entendido entendi listo ya gracias ok vale');
+  const NO_REL = palabrasSet('duda dudas tengo aurora por ahora de momento mas eso es todo quedo clara bien muy perfecto excelente esta y que se la lo tampoco hay pregunta preguntas el mucho muchas');
+  const SI_INI = palabrasSet('si sii claro tengo quiero quisiera una otra espera oye');
+  const SI_REL = palabrasSet('duda dudas pregunta preguntar quiero quisiera algo mas tambien aurora por favor pues dale que hay espera un momento oye tu me podrias ayudar con cosa y');
+  const DESPEDIDAS = [
+    'Excelente. Si tienes otra duda o quieres que te ayude con algo más, estoy atenta.',
+    'Perfecto, me alegra haberte ayudado. Cuando quieras seguir conversando, aquí estoy.',
+    'Muy bien. Si se te ocurre otra cosa o quieres profundizar en algo, dime, estoy atenta.',
+    'Genial. Cuando necesites algo más, solo llámame, aquí estaré.',
+  ];
+  const CONTINUAR = ['Claro, dime. Te escucho.', 'Por supuesto, cuéntame cuál es tu duda.', 'Adelante, te escucho con atención.'];
+  const elegir = a => a[Math.floor(Math.random() * a.length)];
+  /** Si Aurora acababa de preguntar algo, clasifica la respuesta corta: 'no' (nada más), 'si' (quiere seguir) o null. */
+  function respuestaPendiente(texto) {
+    const [t, cierre] = quitarCierre(texto), p = palabras(t);
+    if (!p.length) return cierre && /eso es todo/.test(norm(texto)) ? 'no' : null;
+    if (NO_INI.has(p[0]) && p.every(w => NO_INI.has(w) || NO_REL.has(w))) return 'no';
+    if (SI_INI.has(p[0]) && p.every(w => SI_INI.has(w) || SI_REL.has(w))) return 'si';
+    return null;
+  }
+
   // ---- Elogios ("excelente") ----
   const ELOGIO_RELLENO = new Set(['excelente', 'muy', 'aurora', 'gracias', 'trabajo', 'respuesta', 'explicacion',
     'bien', 'hecho', 'todo']);
@@ -99,7 +122,10 @@ Hablas siempre en español y en femenino. Tus respuestas se escuchan, no se leen
 - Sin listas, viñetas, markdown, emojis, URLs ni símbolos. Escribe números y unidades como se dicen.
 - Si necesitas datos actuales (noticias, clima, precios, eventos), usa la búsqueda web y resume lo esencial.
 - No inventes datos; si no lo sabes, dilo.
-Al usuario trátalo de forma respetuosa y cercana.`;
+Al usuario trátalo de forma respetuosa y cercana.
+Conversa como una persona real: cálida, natural y atenta, con expresiones cotidianas ("claro", "mira", "qué bueno"), sin sonar a robot ni a manual.
+Reacciona a lo que dice el usuario antes de responder. De vez en cuando, cuando encaje, termina con una invitación breve y distinta cada vez
+para seguir conversando (por ejemplo, ofrecer profundizar en algo relacionado), sin repetir siempre la misma frase.`;
 
   const MODO_TUTOR = `
 MODO TUTOR (activo en esta respuesta): el usuario quiere aprender o entender algo, así que ignora el límite de brevedad.
@@ -194,7 +220,10 @@ MODO TUTOR (activo en esta respuesta): el usuario quiere aprender o entender alg
       catch (e) { if (!transitorio(e)) throw e; await new Promise(r => setTimeout(r, 800)); return io.pensar(orden); }
     }
 
+    let pendiente = false; // Aurora acaba de hacer una pregunta ("¿Tienes alguna duda?") y espera un sí o un no
+
     async function responder(orden) {
+      pendiente = false;
       try {
         io.fase('pensando');
         // Si tarda (p. ej. una búsqueda web), avisa para que no parezca que se colgó. ponytail: una sola muletilla.
@@ -203,6 +232,7 @@ MODO TUTOR (activo en esta respuesta): el usuario quiere aprender o entender alg
         let texto;
         try { texto = await pensarConReintento(orden); } finally { listo = true; clearTimeout(aviso); }
         await io.hablar(texto);
+        pendiente = /\?\s*$/.test(texto.trim());
       } catch (e) {
         io.log('[error] ' + e.message, 'sis');
         await io.hablar(e.status === 429
@@ -224,7 +254,13 @@ MODO TUTOR (activo en esta respuesta): el usuario quiere aprender o entender alg
 
     /** Saludos y elogios se contestan al instante, sin pasar por el modelo. Devuelve true si atendió la frase. */
     async function respuestaRapida(texto) {
-      if (esSaludo(texto)) await saludar();
+      const r = pendiente ? respuestaPendiente(texto) : null;
+      pendiente = false;
+      if (r) {
+        const frase = r === 'no' ? elegir(DESPEDIDAS) : elegir(CONTINUAR);
+        io.recordar(texto, frase);
+        await io.hablar(frase);
+      } else if (esSaludo(texto)) await saludar();
       else if (esElogio(texto)) await agradecer();
       else return false;
       return true;
@@ -264,13 +300,14 @@ MODO TUTOR (activo en esta respuesta): el usuario quiere aprender o entender alg
           sig = quitarWake(sig, io.wake); // "Aurora, y el clima" también vale en la conversación
           if (sig) await atender(sig);
         }
+        pendiente = false;
       }
     }
 
     return { recoger, responder, saludar, atender, bucle };
   }
 
-  g.Aurora = { esAlucinacion, buscarWake, quitarWake, norm, quitarCierre, esSaludo, saludo, esElogio, AGRADECIMIENTO, clasificar, esTutor, PERSONALIDAD, MODO_TUTOR,
+  g.Aurora = { respuestaPendiente, DESPEDIDAS, CONTINUAR, esAlucinacion, buscarWake, quitarWake, norm, quitarCierre, esSaludo, saludo, esElogio, AGRADECIMIENTO, clasificar, esTutor, PERSONALIDAD, MODO_TUTOR,
     limpiarCitas, limpiarParaVoz, trocear, rms, a16k, aWav, crearFlujo };
   if (typeof module !== 'undefined') module.exports = g.Aurora;
 })(typeof window !== 'undefined' ? window : globalThis);

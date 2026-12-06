@@ -1,16 +1,16 @@
 # Graph Report - Aurora  (2026-12-06)
 
 ## Corpus Check
-- 16 files · ~55,598 words
+- 16 files · ~56,518 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 126 nodes · 183 edges · 13 communities (12 shown, 1 thin omitted)
+- 129 nodes · 190 edges · 14 communities (13 shown, 1 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a79de18f`
+- Built from commit: `880cd05e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -25,14 +25,15 @@
 - Aurora para Windows (portable)
 - functions
 - README.md
+- test.js
 
 ## God Nodes (most connected - your core abstractions)
-1. `log()` - 8 edges
-2. `iniciar()` - 8 edges
-3. `norm()` - 8 edges
-4. `respuesta_rapida()` - 8 edges
+1. `norm()` - 9 edges
+2. `respuesta_rapida()` - 9 edges
+3. `log()` - 8 edges
+4. `iniciar()` - 8 edges
 5. `A` - 7 edges
-6. `quitar_cierre()` - 6 edges
+6. `quitar_cierre()` - 7 edges
 7. `buscar_wake()` - 6 edges
 8. `atender()` - 6 edges
 9. `bucle()` - 6 edges
@@ -53,7 +54,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (13 total, 1 thin omitted)
+## Communities (14 total, 1 thin omitted)
 
 ### Community 0 - "app.js"
 Cohesion: 0.16
@@ -61,11 +62,11 @@ Nodes (26): abrirAjustes(), actualizarAviso(), ajustarPermisos(), alimentar(), a
 
 ### Community 1 - "main.py"
 Cohesion: 0.15
-Nodes (24): _a_una_letra(), agradecer(), atender(), bucle(), buscar_wake(), es_elogio(), es_saludo(), norm() (+16 more)
+Nodes (26): _a_una_letra(), agradecer(), atender(), bucle(), buscar_wake(), es_elogio(), es_saludo(), norm() (+18 more)
 
 ### Community 2 - "logica.js"
-Cohesion: 0.13
-Nodes (9): aUnaLetra(), buscarWake(), esElogio(), esSaludo(), quitarCierre(), quitarWake(), assert, dec (+1 more)
+Cohesion: 0.18
+Nodes (7): aUnaLetra(), buscarWake(), esElogio(), esSaludo(), quitarCierre(), quitarWake(), respuestaPendiente()
 
 ### Community 3 - "voz.py"
 Cohesion: 0.19
@@ -91,6 +92,10 @@ Nodes (4): Actualizar desde `../dev`, Aurora para Windows (portable), Clave de G
 Cohesion: 0.50
 Nodes (3): maxDuration, functions, api/**/*.js
 
+### Community 13 - "test.js"
+Cohesion: 0.40
+Nodes (3): assert, dec, wav
+
 ## Knowledge Gaps
 - **12 isolated node(s):** `assert`, `wav`, `dec`, `maxDuration`, `Aurora` (+7 more)
   These have ≤1 connection - possible missing edges or undocumented components.
@@ -99,9 +104,9 @@ Nodes (3): maxDuration, functions, api/**/*.js
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `A` connect `app.js` to `logica.js`?**
+- **Why does `A` connect `app.js` to `test.js`?**
   _High betweenness centrality (0.067) - this node is a cross-community bridge._
 - **What connects `assert`, `wav`, `dec` to the rest of the system?**
   _12 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `logica.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.1286549707602339 - nodes in this community are weakly interconnected._
+- **Should `main.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.1452991452991453 - nodes in this community are weakly interconnected._

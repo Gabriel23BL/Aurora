@@ -108,11 +108,45 @@ def recoger(texto):
     return " ".join(partes)
 
 
+pendiente = False  # Aurora acaba de hacer una pregunta ("¿Tienes alguna duda?") y espera un sí o un no
+NO_INI = set("no nada ninguna ninguno entendido entendi listo ya gracias ok vale".split())
+NO_REL = set("duda dudas tengo aurora por ahora de momento mas eso es todo quedo clara bien muy perfecto excelente esta y que se la lo "
+             "tampoco hay pregunta preguntas el mucho muchas".split())
+SI_INI = set("si sii claro tengo quiero quisiera una otra espera oye".split())
+SI_REL = set("duda dudas pregunta preguntar quiero quisiera algo mas tambien aurora por favor pues dale que hay espera un momento oye "
+             "tu me podrias ayudar con cosa y".split())
+DESPEDIDAS = [
+    "Excelente. Si tienes otra duda o quieres que te ayude con algo más, estoy atenta.",
+    "Perfecto, me alegra haberte ayudado. Cuando quieras seguir conversando, aquí estoy.",
+    "Muy bien. Si se te ocurre otra cosa o quieres profundizar en algo, dime, estoy atenta.",
+    "Genial. Cuando necesites algo más, solo llámame, aquí estaré.",
+]
+CONTINUAR = ["Claro, dime. Te escucho.", "Por supuesto, cuéntame cuál es tu duda.", "Adelante, te escucho con atención."]
+
+
+def respuesta_pendiente(texto):
+    """Si Aurora acababa de preguntar algo, clasifica la respuesta corta: 'no' (nada más), 'si' (quiere seguir) o None."""
+    t, cierre = quitar_cierre(texto)
+    p = re.sub(r"[^\w\s]", "", norm(t)).split()
+    if not p:
+        return "no" if cierre and "eso es todo" in norm(texto) else None
+    if p[0] in NO_INI and all(w in NO_INI or w in NO_REL for w in p):
+        return "no"
+    if p[0] in SI_INI and all(w in SI_INI or w in SI_REL for w in p):
+        return "si"
+    return None
+
+
 def responder(orden):
+    global pendiente
+    pendiente = False
     voz.estado["fase"] = "pensando"
     for intento in (1, 2):  # un fallo de red o del servidor se reintenta una vez; un 429 o error 4xx, no
         try:
-            return voz.hablar(cerebro.pensar(orden))
+            texto = cerebro.pensar(orden)
+            voz.hablar(texto)
+            pendiente = texto.strip().endswith("?")
+            return
         except Exception as e:
             print(f"[error] {e}")
             estado = getattr(e, "status_code", None)
@@ -169,7 +203,14 @@ def agradecer():
 
 def respuesta_rapida(texto):
     """Saludos y elogios se contestan al instante, sin pasar por el modelo. True si la frase quedó atendida."""
-    if es_saludo(texto):
+    global pendiente
+    r = respuesta_pendiente(texto) if pendiente else None
+    pendiente = False
+    if r:
+        frase = random.choice(DESPEDIDAS if r == "no" else CONTINUAR)
+        cerebro.recordar(texto, frase)
+        voz.hablar(frase)
+    elif es_saludo(texto):
         saludar()
     elif es_elogio(texto):
         agradecer()
@@ -204,12 +245,13 @@ def bucle():
                 if not orden:
                     continue
                 print(f"Tú: {orden}")
-            if orden := quitar_wake(orden):  # "Aurora, y el clima" también vale en la conversación
-                atender(orden)
+            atender(orden)
         # Conversación de seguimiento sin repetir el nombre, hasta 10 s de silencio.
         while (orden := voz.escuchar(espera_max=10)):
             print(f"Tú: {orden}")
-            atender(orden)
+            if orden := quitar_wake(orden):  # "Aurora, y el clima" también vale en la conversación
+                atender(orden)
+        pendiente = False  # sin respuesta a la última pregunta: ya no espera un sí o un no
 
 
 if __name__ == "__main__":

@@ -15,8 +15,8 @@
     "semantic_hash": ""
   },
   "android/logica.js": {
-    "mtime": 1796567896.3753986,
-    "ast_hash": "de470b31a00598bc9a5f813d39beb403",
+    "mtime": 1796568831.4392579,
+    "ast_hash": "5414e0c0d5bca80e848ef1eea768d9fc",
     "semantic_hash": ""
   },
   "android/sw.js": {
@@ -25,8 +25,8 @@
     "semantic_hash": ""
   },
   "android/test.js": {
-    "mtime": 1796567900.8112907,
-    "ast_hash": "83231bdee3d494de2f26857bd92a6461",
+    "mtime": 1796568844.2973485,
+    "ast_hash": "b38e4c0406947927b9ecf47928b4174f",
     "semantic_hash": ""
   },
   "android/vercel.json": {
@@ -35,8 +35,8 @@
     "semantic_hash": ""
   },
   "dev/cerebro.py": {
-    "mtime": 1795920928.0818696,
-    "ast_hash": "7dff8179f6fdad0d7c77f8ad527cb4d3",
+    "mtime": 1796568862.4216568,
+    "ast_hash": "54f4391cf15851dc695ac6b8f871b623",
     "semantic_hash": ""
   },
   "dev/gui.py": {
@@ -50,8 +50,8 @@
     "semantic_hash": ""
   },
   "dev/main.py": {
-    "mtime": 1796567919.1669326,
-    "ast_hash": "22295e34ab27547724640d14743f72ff",
+    "mtime": 1796568893.3285956,
+    "ast_hash": "f3a689a04fae9fe15e99a5cf857e3418",
     "semantic_hash": ""
   },
   "dev/voz.py": {

@@ -1,11 +1,11 @@
 # Graph Report - Aurora  (2026-12-06)
 
 ## Corpus Check
-- 16 files · ~54,267 words
+- 16 files · ~55,598 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 115 nodes · 162 edges · 13 communities (12 shown, 1 thin omitted)
+- 126 nodes · 183 edges · 13 communities (12 shown, 1 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
@@ -27,27 +27,27 @@
 - README.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `iniciar()` - 8 edges
-2. `respuesta_rapida()` - 8 edges
-3. `log()` - 7 edges
-4. `norm()` - 7 edges
-5. `A` - 6 edges
+1. `log()` - 8 edges
+2. `iniciar()` - 8 edges
+3. `norm()` - 8 edges
+4. `respuesta_rapida()` - 8 edges
+5. `A` - 7 edges
 6. `quitar_cierre()` - 6 edges
-7. `atender()` - 6 edges
-8. `cerrar()` - 5 edges
-9. `mantenerActiva()` - 5 edges
-10. `recoger()` - 5 edges
+7. `buscar_wake()` - 6 edges
+8. `atender()` - 6 edges
+9. `bucle()` - 6 edges
+10. `cerrar()` - 5 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `alimentar()` --references--> `A`  [EXTRACTED]
   android/app.js → android/test.js
 - `cerrar()` --references--> `A`  [EXTRACTED]
   android/app.js → android/test.js
+- `transcribir()` --references--> `A`  [EXTRACTED]
+  android/app.js → android/test.js
 - `pensar()` --references--> `A`  [EXTRACTED]
   android/app.js → android/test.js
 - `hablar()` --references--> `A`  [EXTRACTED]
-  android/app.js → android/test.js
-- `mantenerActiva()` --references--> `A`  [EXTRACTED]
   android/app.js → android/test.js
 
 ## Import Cycles
@@ -56,20 +56,20 @@
 ## Communities (13 total, 1 thin omitted)
 
 ### Community 0 - "app.js"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (26): abrirAjustes(), actualizarAviso(), ajustarPermisos(), alimentar(), arco(), cerrar(), dejarDeMantener(), detener() (+18 more)
 
 ### Community 1 - "main.py"
-Cohesion: 0.19
-Nodes (19): agradecer(), atender(), bucle(), es_elogio(), es_saludo(), norm(), quitar_cierre(), Aurora: escucha -> detecta wake word -> piensa -> habla. (+11 more)
+Cohesion: 0.15
+Nodes (24): _a_una_letra(), agradecer(), atender(), bucle(), buscar_wake(), es_elogio(), es_saludo(), norm() (+16 more)
 
 ### Community 2 - "logica.js"
-Cohesion: 0.15
-Nodes (6): esElogio(), esSaludo(), quitarCierre(), assert, dec, wav
+Cohesion: 0.13
+Nodes (9): aUnaLetra(), buscarWake(), esElogio(), esSaludo(), quitarCierre(), quitarWake(), assert, dec (+1 more)
 
 ### Community 3 - "voz.py"
-Cohesion: 0.21
-Nodes (11): _calibrar(), escuchar(), guardar_limites(), hablar(), _limpiar(), Voz: oído (STT con Whisper de Groq) y habla (TTS con edge-tts)., Quita símbolos de markdown/URLs que sonarían raro al leerlos., Sintetiza y reproduce. Bloquea hasta terminar (así no se escucha a sí misma). (+3 more)
+Cohesion: 0.19
+Nodes (13): _calibrar(), es_alucinacion(), escuchar(), guardar_limites(), hablar(), _limpiar(), Voz: oído (STT con Whisper de Groq) y habla (TTS con edge-tts)., Con ruido o silencio Whisper inventa frases ("Subtítulos de Amara.org", "gracias (+5 more)
 
 ### Community 4 - "gui.py"
 Cohesion: 0.20
@@ -100,6 +100,8 @@ Nodes (3): maxDuration, functions, api/**/*.js
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `A` connect `app.js` to `logica.js`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+  _High betweenness centrality (0.067) - this node is a cross-community bridge._
 - **What connects `assert`, `wav`, `dec` to the rest of the system?**
   _12 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `logica.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.1286549707602339 - nodes in this community are weakly interconnected._

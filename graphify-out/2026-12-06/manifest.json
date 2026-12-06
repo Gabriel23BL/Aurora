@@ -1,7 +1,7 @@
 {
   ".claude/settings.local.json": {
-    "mtime": 1796567478.3796663,
-    "ast_hash": "cd0174ad684b2ae5c03fd2bf98f74f8b",
+    "mtime": 1796567795.805799,
+    "ast_hash": "f302a736fff79b8ed7a66ea1e4fe68b7",
     "semantic_hash": ""
   },
   "android/api/groq/[ruta].js": {
@@ -10,13 +10,13 @@
     "semantic_hash": ""
   },
   "android/app.js": {
-    "mtime": 1795927157.5789204,
-    "ast_hash": "cb08d0280216d8a69d1273d5c9771ac2",
+    "mtime": 1796567790.043263,
+    "ast_hash": "dd03e594cf6150071128aff8394daac8",
     "semantic_hash": ""
   },
   "android/logica.js": {
-    "mtime": 1795926540.2483642,
-    "ast_hash": "5e26786f6ed9e2759d9b9320671323ad",
+    "mtime": 1796567896.3753986,
+    "ast_hash": "de470b31a00598bc9a5f813d39beb403",
     "semantic_hash": ""
   },
   "android/sw.js": {
@@ -25,8 +25,8 @@
     "semantic_hash": ""
   },
   "android/test.js": {
-    "mtime": 1795926549.4006166,
-    "ast_hash": "8232bab7ea11d6b635b56499c7e9feae",
+    "mtime": 1796567900.8112907,
+    "ast_hash": "83231bdee3d494de2f26857bd92a6461",
     "semantic_hash": ""
   },
   "android/vercel.json": {
@@ -40,8 +40,8 @@
     "semantic_hash": ""
   },
   "dev/gui.py": {
-    "mtime": 1796567484.8751864,
-    "ast_hash": "3dc8c081faa3e2d676fab29af320b4ac",
+    "mtime": 1796567638.5508878,
+    "ast_hash": "724a7cc46bc2ecfadc930eac07c2a35f",
     "semantic_hash": ""
   },
   "dev/herramientas.py": {
@@ -50,13 +50,13 @@
     "semantic_hash": ""
   },
   "dev/main.py": {
-    "mtime": 1795926522.2832327,
-    "ast_hash": "b45ebbda9827fb36e4f2ba9a5aa8bdf1",
+    "mtime": 1796567919.1669326,
+    "ast_hash": "22295e34ab27547724640d14743f72ff",
     "semantic_hash": ""
   },
   "dev/voz.py": {
-    "mtime": 1795920024.3880124,
-    "ast_hash": "d951604928794d41fd59bdac9417d7bf",
+    "mtime": 1796567938.9595969,
+    "ast_hash": "2a43249bcbfe11136b6229a9932b968e",
     "semantic_hash": ""
   },
   "windows/construir.ps1": {
@@ -75,8 +75,8 @@
     "semantic_hash": ""
   },
   "android/index.html": {
-    "mtime": 1796567480.0924509,
-    "ast_hash": "9eae9de8a4cc300cc283aadfff441768",
+    "mtime": 1796567607.0605047,
+    "ast_hash": "94e6de8ddd8767f916104ba29c13eb1b",
     "semantic_hash": ""
   },
   "dev/requirements.txt": {

@@ -87,5 +87,18 @@ function simular(entradas) {
   io = simular([]); io.pensar = async () => { const e = new Error('lim'); e.status = 429; throw e; };
   await A.crearFlujo(io).responder('x');
   assert(io.dicho[0].includes('límite'));
+  // Tras «¿Tienes alguna duda?»: «No, Aurora» despide con calidez (sin preguntar «¿Esa es tu pregunta?»); «sí» invita a seguir
+  for (const s of ['No', 'No, Aurora.', 'No tengo ninguna duda', 'Nada, gracias', 'Eso es todo', 'Entendido, gracias']) assert.strictEqual(A.respuestaPendiente(s), 'no', s);
+  for (const s of ['Sí', 'Sí, tengo una duda', 'Claro, tengo otra pregunta']) assert.strictEqual(A.respuestaPendiente(s), 'si', s);
+  for (const s of ['No, agrega el clima', 'dime la hora', 'sí, explícame más', '']) assert.strictEqual(A.respuestaPendiente(s), null, s);
+  io = simular([]); io.pensar = async () => 'Así funciona. ¿Tienes alguna duda al respecto?';
+  let flujo = A.crearFlujo(io);
+  await flujo.responder('explícame el for'); io.dicho.length = 0;
+  await flujo.atender('No, Aurora.');
+  assert.strictEqual(io.dicho.length, 1); assert(A.DESPEDIDAS.includes(io.dicho[0])); assert(!io.dicho.includes('¿Esa es tu pregunta?'));
+  await flujo.atender('No, Aurora.'); // sin pregunta pendiente ya no aplica: sigue el flujo normal
+  assert(io.dicho.includes('¿Esa es tu pregunta?'));
+  io.dicho.length = 0; await flujo.responder('x'); io.dicho.length = 0;
+  await flujo.atender('Sí, tengo una duda'); assert(A.CONTINUAR.includes(io.dicho[0]));
   console.log('OK');
 })().catch(e => { console.error(e); process.exit(1); });
