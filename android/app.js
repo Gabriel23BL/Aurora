@@ -31,7 +31,7 @@
   // ---------------- Registro en pantalla ----------------
   function log(texto, clase = 'sis') {
     const d = document.createElement('div');
-    d.className = clase; d.textContent = texto;
+    d.className = clase; d.textContent = clase === 'sis' ? texto : texto.replace(/^(Tú|Aurora): /, '');
     $('log').append(d); $('log').scrollTop = $('log').scrollHeight;
     while ($('log').children.length > 80) $('log').firstChild.remove();
   }
@@ -109,7 +109,9 @@
     }
     const r = await fetch(URL_AUDIO, { method: 'POST', ...init });
     if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 150));
-    return (await r.json()).text.trim();
+    const txt = (await r.json()).text.trim();
+    if (A.esAlucinacion(txt)) { log('(ruido ignorado: «' + txt + '»)'); return ''; }
+    return txt;
   }
 
   // ---------------- Cerebro ----------------
@@ -288,6 +290,7 @@
   };
   const BG = '#050b14', DIM = '#17304a', ALERTA = '#ff3355', TICKS = 72, CX = 250, CY = 175;
   const g = $('orbe').getContext('2d');
+  const logo = new Image(); logo.src = 'logo.png';
   const mezcla = (a, b, t) => {
     const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
     return '#' + p(a).map((x, i) => Math.round(x + (p(b)[i] - x) * t).toString(16).padStart(2, '0')).join('');
@@ -374,10 +377,13 @@
     for (let k = 0; k < 3; k++) arco(118, ang + k * 120, 70, col, 3);
     for (let k = 0; k < 2; k++) arco(102, -ang * 1.4 + k * 180, 40, mezcla(BG, col, 0.55), 1);
     disco(88, null, DIM);
-    const radio = 38 + lvl * 26 + 2.5 * Math.sin(t);
-    for (let i = 9; i > 0; i--) disco(radio + i * 5, mezcla(BG, col, 0.035 * (10 - i))); // brillo
-    disco(radio, mezcla(BG, col, 0.85), col, 2);
-    disco(radio * 0.45, mezcla(col, '#ffffff', 0.55));
+    const radio = 40 + lvl * 24 + 2.5 * Math.sin(t);
+    for (let i = 9; i > 0; i--) disco(radio + i * 5, mezcla(BG, col, 0.035 * (10 - i))); // brillo del color de la fase
+    if (logo.complete && logo.naturalWidth) { // el logo es el núcleo: late con la voz
+      g.save(); g.beginPath(); g.arc(CX, CY, radio, 0, 2 * Math.PI); g.clip();
+      g.drawImage(logo, CX - radio, CY - radio, radio * 2, radio * 2); g.restore();
+      disco(radio, null, col, 2);
+    } else { disco(radio, mezcla(BG, col, 0.85), col, 2); }
 
     $('estado').textContent = texto; $('estado').style.color = col;
     requestAnimationFrame(dibujar);

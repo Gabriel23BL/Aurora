@@ -18,6 +18,36 @@
     return [texto.replace(LIMPIAR, ''), false];
   }
 
+  // ---- Escucha: filtros sobre lo que devuelve Whisper ----
+  // Con ruido o silencio Whisper inventa frases de sus datos de entrenamiento (subtítulos, "gracias por ver…").
+  const ALUCINACION = /subtitul|amara\.org|suscrib|gracias por (ver|vernos|mirar|escuchar|su atencion)|nos vemos en (el|la) (proximo|siguiente)|^(hasta (la )?(proxima|luego|pronto))$/;
+  function esAlucinacion(texto) {
+    const n = norm(texto).replace(/[^\p{L}\p{N}\s.]/gu, '').trim();
+    if (n.replace(/[^\p{L}\p{N}]/gu, '').length < 2) return true;
+    if (ALUCINACION.test(n.replace(/\./g, ''))) return true;
+    return /(\b\p{L}+\b)(\s+\1){3,}/u.test(n); // la misma palabra repetida 4+ veces: bucle típico
+  }
+
+  // Whisper a veces oye "Aurola", "Arora"…: se acepta una palabra a una letra de distancia del nombre.
+  function aUnaLetra(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+    const x = a.slice(i), y = b.slice(i);
+    return x.slice(1) === y.slice(1) || x === y.slice(1) || x.slice(1) === y; // sustitución, inserción o borrado
+  }
+  /** Posición de la palabra clave en el texto: {i, len} (índices del texto original) o null. */
+  function buscarWake(texto, wake) {
+    for (const m of norm(texto).matchAll(/\p{L}+/gu)) {
+      if (m[0].length >= 5 && aUnaLetra(m[0], wake)) return { i: m.index, len: m[0].length };
+    }
+    return null;
+  }
+  /** Quita el nombre si abre la frase ("Aurora, y el clima" -> "y el clima"). */
+  function quitarWake(texto, wake) {
+    const w = buscarWake(texto, wake);
+    return w && w.i < 3 ? texto.slice(w.i + w.len).replace(LIMPIAR, '') : texto;
+  }
+
   // ---- Saludos ----
   const SALUDO_CLAVE = new Set(['hola', 'hey', 'ey', 'saludos', 'buenas', 'buenos', 'buen', 'oye']);
   const SALUDO_RELLENO = new Set(['dias', 'dia', 'tardes', 'noches', 'que', 'tal', 'como', 'estas', 'todo',
@@ -80,7 +110,9 @@ MODO TUTOR (activo en esta respuesta): el usuario quiere aprender o entender alg
 
   // ---- Texto hacia la voz ----
   const limpiarCitas = t => t.replace(/【[^】]*】/g, ''); // marcas de cita de la búsqueda web
-  const limpiarParaVoz = t => limpiarCitas(t).replace(/https?:\/\/\S+/g, '').replace(/[*_#`>|~[\]]/g, '');
+  const limpiarParaVoz = t => limpiarCitas(t).replace(/https?:\/\/\S+/g, '').replace(/\p{Extended_Pictographic}️?/gu, '')
+    .replace(/^\s*[-•]\s+/gm, '').replace(/°\s?C\b/g, ' grados centígrados').replace(/°\s?F\b/g, ' grados Fahrenheit')
+    .replace(/%/g, ' por ciento').replace(/[*_#`>|~[\]]/g, '').replace(/\s*\n+\s*/g, '. ').replace(/ {2,}/g, ' ');
   function trocear(texto, max = 180) { // el TTS del navegador se corta con textos largos
     const out = []; let cur = '';
     for (const f of texto.split(/(?<=[.!?…])\s+/)) {
@@ -155,10 +187,22 @@ MODO TUTOR (activo en esta respuesta): el usuario quiere aprender o entender alg
       return partes.join(' ');
     }
 
+    // Un fallo de red o del servidor se reintenta una vez antes de rendirse (los 429 y errores 4xx no).
+    const transitorio = e => e.status === undefined || e.status >= 500;
+    async function pensarConReintento(orden) {
+      try { return await io.pensar(orden); }
+      catch (e) { if (!transitorio(e)) throw e; await new Promise(r => setTimeout(r, 800)); return io.pensar(orden); }
+    }
+
     async function responder(orden) {
       try {
         io.fase('pensando');
-        await io.hablar(await io.pensar(orden));
+        // Si tarda (p. ej. una búsqueda web), avisa para que no parezca que se colgó. ponytail: una sola muletilla.
+        let listo = false;
+        const aviso = setTimeout(() => { if (!listo && io.activo()) io.hablar('Un momento, lo estoy consultando.'); }, 3500);
+        let texto;
+        try { texto = await pensarConReintento(orden); } finally { listo = true; clearTimeout(aviso); }
+        await io.hablar(texto);
       } catch (e) {
         io.log('[error] ' + e.message, 'sis');
         await io.hablar(e.status === 429
@@ -196,13 +240,13 @@ MODO TUTOR (activo en esta respuesta): el usuario quiere aprender o entender alg
       io.log(`Aurora lista. Di '${io.wake}' para activarla.`, 'sis');
       while (io.activo()) {
         const oido = await io.escuchar();
-        if (!oido || !norm(oido).includes(io.wake)) {
+        const w = oido && buscarWake(oido, io.wake);
+        if (!w) {
           if (oido) io.log(`(oído, sin '${io.wake}'): ${oido}`, 'sis');
           continue;
         }
         io.log('Tú: ' + oido, 'tu');
-        const n = norm(oido), i = n.indexOf(io.wake);
-        const antes = oido.slice(0, i), despues = oido.slice(i + io.wake.length); // texto original, con acentos
+        const antes = oido.slice(0, w.i), despues = oido.slice(w.i + w.len); // texto original, con acentos
         let orden = despues.replace(LIMPIAR, '');
         if (!(await respuestaRapida(antes + ' ' + despues))) {
           if (orden.length < 3) {
@@ -217,7 +261,8 @@ MODO TUTOR (activo en esta respuesta): el usuario quiere aprender o entender alg
         let sig;
         while (io.activo() && (sig = await io.escuchar(10))) {
           io.log('Tú: ' + sig, 'tu');
-          await atender(sig);
+          sig = quitarWake(sig, io.wake); // "Aurora, y el clima" también vale en la conversación
+          if (sig) await atender(sig);
         }
       }
     }
@@ -225,7 +270,7 @@ MODO TUTOR (activo en esta respuesta): el usuario quiere aprender o entender alg
     return { recoger, responder, saludar, atender, bucle };
   }
 
-  g.Aurora = { norm, quitarCierre, esSaludo, saludo, esElogio, AGRADECIMIENTO, clasificar, esTutor, PERSONALIDAD, MODO_TUTOR,
+  g.Aurora = { esAlucinacion, buscarWake, quitarWake, norm, quitarCierre, esSaludo, saludo, esElogio, AGRADECIMIENTO, clasificar, esTutor, PERSONALIDAD, MODO_TUTOR,
     limpiarCitas, limpiarParaVoz, trocear, rms, a16k, aWav, crearFlujo };
   if (typeof module !== 'undefined') module.exports = g.Aurora;
 })(typeof window !== 'undefined' ? window : globalThis);

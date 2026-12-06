@@ -4,6 +4,7 @@ import io
 import os
 import re
 import tempfile
+import unicodedata
 import wave
 
 import edge_tts
@@ -98,16 +99,37 @@ def escuchar(espera_max=None):
             file=("a.wav", buf.getvalue()), model="whisper-large-v3-turbo", language="es",
         )
         guardar_limites("stt", raw.headers)
-        return raw.parse().text.strip()
+        texto = raw.parse().text.strip()
+        if es_alucinacion(texto):
+            print(f"(ruido ignorado: «{texto}»)")
+            return ""
+        return texto
     except Exception as e:  # límite de API o red caída: se ignora esa frase
         print(f"[stt] {e}")
         return ""
 
 
+_ALUCINACION = re.compile(r"subtitul|amara\.org|suscrib|gracias por (ver|vernos|mirar|escuchar|su atencion)"
+                          r"|nos vemos en (el|la) (proximo|siguiente)|^(hasta (la )?(proxima|luego|pronto))$")
+
+
+def es_alucinacion(texto):
+    """Con ruido o silencio Whisper inventa frases ("Subtítulos de Amara.org", "gracias por ver…"): se descartan."""
+    n = "".join(c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn")
+    n = re.sub(r"[^\w\s.]", "", n).strip()
+    if len(re.sub(r"\W", "", n)) < 2 or _ALUCINACION.search(n.replace(".", "")):
+        return True
+    return bool(re.search(r"\b(\w+)(\s+\1){3,}\b", n))  # la misma palabra 4+ veces: bucle típico
+
+
 def _limpiar(texto):
-    """Quita símbolos de markdown/URLs que sonarían raro al leerlos."""
+    """Quita markdown, URLs, emojis y símbolos que sonarían raro al leerlos; unidades como se dicen."""
     texto = re.sub(r"https?://\S+", "", texto)
-    return re.sub(r"[*_#`>|~\[\]]", "", texto)
+    texto = re.sub("[\U0001F000-\U0001FAFF☀-➿️]", "", texto)  # emojis
+    texto = re.sub(r"^\s*[-•]\s+", "", texto, flags=re.M)
+    texto = re.sub(r"°\s?C\b", " grados centígrados", texto).replace("%", " por ciento")
+    texto = re.sub(r"[*_#`>|~\[\]]", "", texto)
+    return re.sub(r" {2,}", " ", re.sub(r"\s*\n+\s*", ". ", texto))
 
 
 def hablar(texto):

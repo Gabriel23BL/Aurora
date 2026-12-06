@@ -15,7 +15,17 @@ assert.strictEqual(A.clasificar('Eso es').tipo, 'si');
 assert.deepStrictEqual(A.clasificar('No, agrega el clima'), { tipo: 'no', resto: 'agrega el clima' });
 assert.deepStrictEqual(A.clasificar('No.'), { tipo: 'no', resto: '' });
 assert.strictEqual(A.clasificar('y también el clima').tipo, 'otro');
-assert.strictEqual(A.limpiarParaVoz('Hoy hay sol【1†L10-L14】 mira https://x.com **ya**'), 'Hoy hay sol mira  ya');
+assert.strictEqual(A.limpiarParaVoz('Hoy hay sol【1†L10-L14】 mira https://x.com **ya**'), 'Hoy hay sol mira ya');
+assert.strictEqual(A.limpiarParaVoz('Hace 25 °C 😀 y 40% de humedad\n- sol'), 'Hace 25 grados centígrados y 40 por ciento de humedad. sol');
+
+// Escucha: alucinaciones de Whisper y palabra clave tolerante
+for (const s of ['Gracias por ver el video.', 'Subtítulos realizados por la comunidad de Amara.org', '.', 'sí sí sí sí sí', 'Suscríbete al canal']) assert(A.esAlucinacion(s), s);
+for (const s of ['qué hora es', 'gracias', 'hasta luego Aurora, dime el clima', 'Aurora']) assert(!A.esAlucinacion(s), s);
+for (const s of ['Aurora, hola', 'Aurara, qué hora es', 'oye Aurola dime algo', 'Arora hola', 'AURORA']) assert(A.buscarWake(s, 'aurora'), s);
+for (const s of ['ahora mismo', 'la hora', 'oro puro', 'dime el clima']) assert(!A.buscarWake(s, 'aurora'), s);
+assert.deepStrictEqual(A.buscarWake('Hola Aurola, ¿qué hora es?', 'aurora'), { i: 5, len: 6 });
+assert.strictEqual(A.quitarWake('Aurora, y el clima', 'aurora'), 'y el clima');
+assert.strictEqual(A.quitarWake('dime de Aurora', 'aurora'), 'dime de Aurora');
 assert(A.trocear('Uno. Dos. Tres.', 8).length >= 2);
 const wav = new DataView(A.aWav([new Float32Array([0, 1, -1])], 16000));
 assert.strictEqual(wav.byteLength, 44 + 6);
@@ -69,5 +79,13 @@ function simular(entradas) {
   vueltas = 0; io.activo = () => vueltas++ < 6;
   await A.crearFlujo(io).bucle();
   assert.deepStrictEqual(io.respondidas, ['qué hora es en Tokio']);
+  // Muletilla si el modelo tarda, y un reintento ante fallo de red/servidor (no ante 429)
+  io = simular([]); let intentos = 0;
+  io.pensar = async () => { if (intentos++ === 0) { const e = new Error('red'); throw e; } return 'ok'; };
+  await A.crearFlujo(io).responder('x');
+  assert.strictEqual(intentos, 2); assert.deepStrictEqual(io.dicho, ['ok']);
+  io = simular([]); io.pensar = async () => { const e = new Error('lim'); e.status = 429; throw e; };
+  await A.crearFlujo(io).responder('x');
+  assert(io.dicho[0].includes('límite'));
   console.log('OK');
 })().catch(e => { console.error(e); process.exit(1); });

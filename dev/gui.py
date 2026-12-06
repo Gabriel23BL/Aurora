@@ -1,5 +1,6 @@
 """Ventana de Aurora (estilo HUD futurista): orbe animado, medidor circular, selector de micro y registro."""
 import math
+import os
 import queue
 import sys
 import threading
@@ -75,6 +76,12 @@ def lanzar(bucle):
     # Errores de la ventana a la consola real (stderr está redirigido al registro)
     raiz.report_callback_exception = lambda *e: print("".join(traceback.format_exception(*e)), file=sys.__stderr__)
     raiz.title("Aurora")
+    logo = None
+    try:  # logo (junto al .exe empaquetado o a gui.py): icono de la ventana y núcleo del orbe
+        logo = tk.PhotoImage(file=os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__))), "aurora.png"))
+        raiz.iconphoto(True, logo)
+    except Exception:
+        pass
     raiz.geometry("500x700")
     raiz.configure(bg=BG)
     raiz.minsize(500, 700)
@@ -175,14 +182,18 @@ def lanzar(bucle):
                               style="arc", outline=_mezcla(BG, col, 0.55), width=1)
         lienzo.create_oval(CX - 88, CY - 88, CX + 88, CY + 88, outline=DIM)
         # Núcleo con brillo (círculos concéntricos que se funden con el fondo)
-        radio = 38 + lvl * 26 + 2.5 * math.sin(t)
+        radio = (64 if logo else 38) + lvl * (18 if logo else 26) + 2.5 * math.sin(t)
         for i in range(9, 0, -1):
-            r = radio + i * 5
+            r = radio + i * 4
             lienzo.create_oval(CX - r, CY - r, CX + r, CY + r, fill=_mezcla(BG, col, 0.035 * (10 - i)), outline="")
-        lienzo.create_oval(CX - radio, CY - radio, CX + radio, CY + radio, fill=_mezcla(BG, col, 0.85),
-                           outline=col, width=2)
-        lienzo.create_oval(CX - radio * .45, CY - radio * .45, CX + radio * .45, CY + radio * .45,
-                           fill=_mezcla(col, "#ffffff", 0.55), outline="")
+        if logo:  # el logo es el núcleo; el aro de color late a su alrededor
+            lienzo.create_oval(CX - radio, CY - radio, CX + radio, CY + radio, fill=BG, outline=col, width=2)
+            lienzo.create_image(CX, CY, image=logo)
+        else:
+            lienzo.create_oval(CX - radio, CY - radio, CX + radio, CY + radio, fill=_mezcla(BG, col, 0.85),
+                               outline=col, width=2)
+            lienzo.create_oval(CX - radio * .45, CY - radio * .45, CX + radio * .45, CY + radio * .45,
+                               fill=_mezcla(col, "#ffffff", 0.55), outline="")
 
         estado.config(text=texto, fg=col)
         cupo.config(text=_texto_cupo())

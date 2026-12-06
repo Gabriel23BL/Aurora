@@ -1,0 +1,117 @@
+{
+  ".claude/settings.local.json": {
+    "mtime": 1796567478.3796663,
+    "ast_hash": "cd0174ad684b2ae5c03fd2bf98f74f8b",
+    "semantic_hash": ""
+  },
+  "android/api/groq/[ruta].js": {
+    "mtime": 1795926152.620411,
+    "ast_hash": "fb1961bd1a87479e2c0a7dadf9bfbf0e",
+    "semantic_hash": ""
+  },
+  "android/app.js": {
+    "mtime": 1795927157.5789204,
+    "ast_hash": "cb08d0280216d8a69d1273d5c9771ac2",
+    "semantic_hash": ""
+  },
+  "android/logica.js": {
+    "mtime": 1795926540.2483642,
+    "ast_hash": "5e26786f6ed9e2759d9b9320671323ad",
+    "semantic_hash": ""
+  },
+  "android/sw.js": {
+    "mtime": 1795926800.2062812,
+    "ast_hash": "865beeafac4e224842ecc1c67483e31c",
+    "semantic_hash": ""
+  },
+  "android/test.js": {
+    "mtime": 1795926549.4006166,
+    "ast_hash": "8232bab7ea11d6b635b56499c7e9feae",
+    "semantic_hash": ""
+  },
+  "android/vercel.json": {
+    "mtime": 1795925679.5935762,
+    "ast_hash": "9b3a86e8c2b27837eba2841d007c76cd",
+    "semantic_hash": ""
+  },
+  "dev/cerebro.py": {
+    "mtime": 1795920928.0818696,
+    "ast_hash": "7dff8179f6fdad0d7c77f8ad527cb4d3",
+    "semantic_hash": ""
+  },
+  "dev/gui.py": {
+    "mtime": 1796567484.8751864,
+    "ast_hash": "3dc8c081faa3e2d676fab29af320b4ac",
+    "semantic_hash": ""
+  },
+  "dev/herramientas.py": {
+    "mtime": 1795915096.9443748,
+    "ast_hash": "8102b4b67688cfd3dbca134b7c609692",
+    "semantic_hash": ""
+  },
+  "dev/main.py": {
+    "mtime": 1795926522.2832327,
+    "ast_hash": "b45ebbda9827fb36e4f2ba9a5aa8bdf1",
+    "semantic_hash": ""
+  },
+  "dev/voz.py": {
+    "mtime": 1795920024.3880124,
+    "ast_hash": "d951604928794d41fd59bdac9417d7bf",
+    "semantic_hash": ""
+  },
+  "windows/construir.ps1": {
+    "mtime": 1796567480.0934496,
+    "ast_hash": "ef8b6475cfcc8bc37191ba355dc3511a",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1795919412.9701488,
+    "ast_hash": "a155e10ea7c4371a61ec286d2a7b811f",
+    "semantic_hash": ""
+  },
+  "android/README.md": {
+    "mtime": 1795927174.4730167,
+    "ast_hash": "fb9de2d8239388afd5ba3c99478252aa",
+    "semantic_hash": ""
+  },
+  "android/index.html": {
+    "mtime": 1796567480.0924509,
+    "ast_hash": "9eae9de8a4cc300cc283aadfff441768",
+    "semantic_hash": ""
+  },
+  "dev/requirements.txt": {
+    "mtime": 1795918103.3777251,
+    "ast_hash": "dfe4c7f43991b82b3203e31090e0e1a7",
+    "semantic_hash": ""
+  },
+  "windows/README.md": {
+    "mtime": 1795923552.615927,
+    "ast_hash": "662e95ad5547872637b6c31b1be1c222",
+    "semantic_hash": ""
+  },
+  "android/icon-192.png": {
+    "mtime": 1796567479.5317967,
+    "ast_hash": "b8302b200a7c5bc9ab9d886afa6adfc5",
+    "semantic_hash": ""
+  },
+  "android/icon-512.png": {
+    "mtime": 1796567479.6586714,
+    "ast_hash": "223f095751fc1143d9efd9b8bdb734fe",
+    "semantic_hash": ""
+  },
+  "android/logo.png": {
+    "mtime": 1796567479.472177,
+    "ast_hash": "25c242bb30a8ad3b3081026071b42ab8",
+    "semantic_hash": ""
+  },
+  "dev/aurora.png": {
+    "mtime": 1796567479.9158676,
+    "ast_hash": "2a6aff9de79bc3440ec5882919c3e563",
+    "semantic_hash": ""
+  },
+  "public/img/aurora.icon.png": {
+    "mtime": 1796567291.5159314,
+    "ast_hash": "3a0f8430441a8d7b7c2468f25f84d1eb",
+    "semantic_hash": ""
+  }
+}

@@ -8,7 +8,7 @@ $build = Join-Path $aqui ".build"   # entorno temporal de compilación (ignorado
 
 if (-not (Test-Path "$build\Scripts\python.exe")) { python -m venv $build }
 & "$build\Scripts\python.exe" -m pip install -q -r "$dev\requirements.txt" pyinstaller
-& "$build\Scripts\python.exe" -m PyInstaller --noconfirm --onedir --windowed --name Aurora `
+& "$build\Scripts\python.exe" -m PyInstaller --noconfirm --onedir --windowed --name Aurora --icon "$devurora.ico" --add-data "$devurora.png;." `
     --collect-all ddgs --paths $dev --distpath $aqui --workpath "$build\work" --specpath $build "$dev\main.py"
 if ($LASTEXITCODE) { throw "PyInstaller falló" }
 

@@ -3,6 +3,7 @@ import os
 import random
 import re
 import sys
+import time
 import unicodedata
 from datetime import datetime
 
@@ -36,6 +37,31 @@ def quitar_cierre(texto):
         if i >= 0:
             return (texto[:i] + texto[i + len(c):]).strip(LIMPIAR), True
     return texto.strip(LIMPIAR), False
+
+
+def buscar_wake(texto):
+    """(inicio, fin) de la palabra clave en el texto, o None. Tolera una letra de error ("Aurola", "Arora"),
+    porque Whisper no siempre acierta el nombre."""
+    w = norm(WAKE)
+    for m in re.finditer(r"[^\W\d_]+", norm(texto)):
+        p = m.group()
+        if len(p) >= 5 and abs(len(p) - len(w)) <= 1 and _a_una_letra(p, w):
+            return m.start(), m.end()
+    return None
+
+
+def _a_una_letra(a, b):
+    i = 0
+    while i < min(len(a), len(b)) and a[i] == b[i]:
+        i += 1
+    x, y = a[i:], b[i:]
+    return x[1:] == y[1:] or x == y[1:] or x[1:] == y  # sustitución, inserción o borrado
+
+
+def quitar_wake(texto):
+    """Quita el nombre si abre la frase ("Aurora, y el clima" -> "y el clima")."""
+    w = buscar_wake(texto)
+    return texto[w[1]:].strip(LIMPIAR) if w and w[0] < 3 else texto
 
 
 PAUSA = 0.3  # s extra de silencio tras cerrar una frase (SILENCIO_FIN 1.6 s + esto + transcripción ≈ 2-3 s)
@@ -83,12 +109,19 @@ def recoger(texto):
 
 
 def responder(orden):
-    try:
-        voz.estado["fase"] = "pensando"
-        voz.hablar(cerebro.pensar(orden))
-    except Exception as e:  # red caída, límite de API, etc.
-        print(f"[error] {e}")
-        voz.hablar("Tengo un problema de conexión. Inténtalo de nuevo en un momento.")
+    voz.estado["fase"] = "pensando"
+    for intento in (1, 2):  # un fallo de red o del servidor se reintenta una vez; un 429 o error 4xx, no
+        try:
+            return voz.hablar(cerebro.pensar(orden))
+        except Exception as e:
+            print(f"[error] {e}")
+            estado = getattr(e, "status_code", None)
+            if intento == 1 and (estado is None or estado >= 500):
+                time.sleep(0.8)
+                continue
+            voz.hablar("He alcanzado el límite de uso. Espera un momento e inténtalo de nuevo." if estado == 429
+                       else "Tengo un problema de conexión. Inténtalo de nuevo en un momento.")
+            return
 
 
 SALUDO_CLAVE = {"hola", "hey", "ey", "saludos", "buenas", "buenos", "buen", "oye"}
@@ -155,13 +188,14 @@ def bucle():
     print(f"Aurora lista. Di '{WAKE}' para activarla.")
     while True:
         oido = voz.escuchar()
-        if not oido or norm(WAKE) not in norm(oido):
+        w = oido and buscar_wake(oido)
+        if not w:
             if oido:
                 print(f"(oído, sin '{WAKE}'): {oido}")  # ayuda a depurar el reconocimiento
             continue
         print(f"Tú: {oido}")
         # Lo dicho antes y después del nombre ("Hola Aurora" / "Aurora, qué hora es").
-        antes, despues = norm(oido).split(norm(WAKE), 1)
+        antes, despues = norm(oido)[:w[0]], norm(oido)[w[1]:]
         orden = despues.strip(LIMPIAR)
         if not respuesta_rapida(antes + " " + despues):
             if len(orden) < 3:
@@ -170,7 +204,8 @@ def bucle():
                 if not orden:
                     continue
                 print(f"Tú: {orden}")
-            atender(orden)
+            if orden := quitar_wake(orden):  # "Aurora, y el clima" también vale en la conversación
+                atender(orden)
         # Conversación de seguimiento sin repetir el nombre, hasta 10 s de silencio.
         while (orden := voz.escuchar(espera_max=10)):
             print(f"Tú: {orden}")
