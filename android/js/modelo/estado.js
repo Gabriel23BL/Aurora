@@ -12,10 +12,18 @@ export const cfg = {
   key: LS.get('aurora_key') || '',
   modelo: LS.get('aurora_modelo') || 'openai/gpt-oss-120b',
   voz: LS.get('aurora_voz') || '',
+  nombre: LS.get('aurora_nombre') || '', // cómo quiere el usuario que lo llame Aurora
 };
 export function guardarCfg() {
-  LS.set('aurora_key', cfg.key); LS.set('aurora_modelo', cfg.modelo); LS.set('aurora_voz', cfg.voz);
+  LS.set('aurora_key', cfg.key); LS.set('aurora_modelo', cfg.modelo); LS.set('aurora_voz', cfg.voz); LS.set('aurora_nombre', cfg.nombre);
 }
+/** Al cerrar sesión: nada del usuario anterior se queda en el dispositivo. */
+export function limpiarCfg() {
+  Object.assign(cfg, { key: '', modelo: 'openai/gpt-oss-120b', voz: '', nombre: '' }); guardarCfg();
+}
+
+/** Sesión de Aurora (cuenta). `usuario` = { id, email, nombre } o null si nadie ha entrado. */
+export const sesion = { usuario: null };
 
 export const estado = { fase: 'esperando', nivel: 0, recopilando: false, activo: false };
 export const historial = []; // últimos mensajes de la conversación (los envía el cerebro al modelo)

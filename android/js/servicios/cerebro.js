@@ -12,7 +12,8 @@ export async function pensar(texto, log) {
   const fecha = new Date().toLocaleString('es', { dateStyle: 'full', timeStyle: 'short' });
   const r = await chat({
     model: cfg.modelo,
-    messages: [{ role: 'system', content: PERSONALIDAD + (tutor ? MODO_TUTOR : '') + `\nFecha y hora actual: ${fecha}.` }, ...historial],
+    messages: [{ role: 'system', content: PERSONALIDAD + (tutor ? MODO_TUTOR : '') + (cfg.nombre ? `\nEl usuario se llama ${cfg.nombre}: llámalo por su nombre de vez en cuando, sin abusar.` : '')
+      + `\nFecha y hora actual: ${fecha}.` }, ...historial],
     tools: [{ type: 'browser_search' }], // búsqueda web integrada de Groq (gpt-oss)
     temperature: 0.5, max_tokens: tutor ? 2500 : 1000, reasoning_effort: 'low',
   });

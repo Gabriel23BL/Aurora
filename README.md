@@ -62,6 +62,7 @@ powershell -ExecutionPolicy Bypass -File windows\construir.ps1
 ```powershell
 python dev\tests\test_dominio.py
 node android\js\test.js
+node android\js\test_auth.js
 ```
 
 ## Mapa de equivalencias (dev ↔ android)

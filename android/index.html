@@ -30,6 +30,12 @@
   <dialog id="dlg">
     <form method="dialog">
       <strong>Ajustes</strong>
+      <div id="cuenta" hidden>
+        <label>CUENTA</label>
+        <div class="cuenta-fila"><span id="cuentaInfo"></span><button type="button" id="salir">Cerrar sesión</button></div>
+      </div>
+      <label for="nombre">TU NOMBRE</label>
+      <input id="nombre" autocomplete="given-name" placeholder="Cómo quieres que te llame Aurora">
       <label for="key">CLAVE DE GROQ (console.groq.com)</label>
       <input id="key" type="password" autocomplete="off" placeholder="gsk_...">
       <label for="modelo">MODELO</label>
@@ -42,6 +48,48 @@
         <button id="guardar" value="ok">Guardar</button>
       </div>
       <div class="fila"><button type="button" id="permisos">Permisos de escucha en segundo plano</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgAcceso">
+    <form id="formAcceso" novalidate>
+      <strong id="accesoTitulo">Entra a Aurora</strong>
+      <div class="pestanas">
+        <button type="button" id="tabEntrar" class="activa">Entrar</button>
+        <button type="button" id="tabCrear">Crear cuenta</button>
+      </div>
+      <div id="campoNombre" hidden>
+        <label for="aNombre">NOMBRE</label>
+        <input id="aNombre" autocomplete="given-name" placeholder="Cómo quieres que te llame">
+      </div>
+      <label for="aCorreo">CORREO</label>
+      <input id="aCorreo" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com">
+      <label for="aClave">CONTRASEÑA</label>
+      <input id="aClave" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+      <p id="accesoMsg" role="alert"></p>
+      <div class="fila"><button id="accesoEnviar" type="submit">Entrar</button></div>
+      <div class="separador"><span>o</span></div>
+      <button type="button" id="accesoGoogle" class="google">Continuar con Google</button>
+    </form>
+  </dialog>
+
+  <dialog id="dlgGroq">
+    <form id="formGroq" novalidate>
+      <strong>Conecta tu clave de Groq</strong>
+      <small style="font-size:13px; color:var(--texto)">
+        Aurora usa <b>tu propia cuenta de Groq</b> (gratis), así que tus tokens son solo tuyos.<br>
+        1. Abre Groq e inicia sesión o crea tu cuenta.<br>
+        2. En «API Keys» pulsa «Create API Key».<br>
+        3. Copia la clave (empieza por <b>gsk_</b>) y pégala aquí.
+      </small>
+      <div class="fila"><button type="button" id="abrirGroq">Abrir Groq ↗</button></div>
+      <label for="gKey">TU CLAVE</label>
+      <input id="gKey" type="password" autocomplete="off" placeholder="gsk_...">
+      <p id="groqMsg" role="alert"></p>
+      <div class="fila">
+        <button type="button" id="groqLuego">Más tarde</button>
+        <button id="groqGuardar" type="submit">Guardar</button>
+      </div>
     </form>
   </dialog>
 

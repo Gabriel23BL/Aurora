@@ -40,5 +40,19 @@ label { display: block; font-size: 11px; letter-spacing: 1.5px; color: var(--ten
 input, select { width: 100%; font: inherit; color: var(--texto); background: var(--bg); border: 1px solid var(--dim); border-radius: 12px; padding: 11px 12px; }
 input:focus, select:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,229,255,.15); }
 .fila { display: flex; gap: 8px; margin-top: 16px; } .fila button { flex: 1; }
-#guardar, #permitir { color: #041018; background: linear-gradient(135deg, #00e5ff, #7c8cff); border: 0; font-weight: 600; }
+#guardar, #permitir, #accesoEnviar, #groqGuardar { color: #041018; background: linear-gradient(135deg, #00e5ff, #7c8cff); border: 0; font-weight: 600; }
 small { display: block; margin-top: 10px; color: var(--tenue); font-size: 11px; line-height: 1.5; }
+
+/* Cuentas: acceso, clave de Groq y bloque de cuenta en Ajustes */
+.pestanas { display: flex; gap: 6px; margin-top: 14px; padding: 4px; border-radius: 999px; background: var(--bg); border: 1px solid var(--dim); }
+.pestanas button { flex: 1; padding: 8px 10px; border: 0; background: transparent; color: var(--tenue); box-shadow: none; }
+.pestanas button.activa { background: var(--dim); color: var(--cyan); }
+#accesoMsg, #groqMsg { min-height: 18px; margin: 10px 0 0; font-size: 12px; line-height: 1.4; color: #ff8da0; }
+#accesoMsg.ok, #groqMsg.ok { color: #00ff9c; }
+.separador { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; color: var(--tenue); font-size: 11px; }
+.separador::before, .separador::after { content: ''; flex: 1; height: 1px; background: var(--dim); }
+.google { width: 100%; color: #e8fbff; }
+.cuenta-fila { display: flex; align-items: center; gap: 10px; }
+.cuenta-fila span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.cuenta-fila button { padding: 8px 14px; font-size: 12px; }
+button:disabled { opacity: .55; cursor: default; }

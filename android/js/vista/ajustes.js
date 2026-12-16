@@ -11,7 +11,7 @@ function llenarVoces() {
 }
 
 export function abrirAjustes() {
-  $('key').value = cfg.key; $('modelo').value = cfg.modelo; llenarVoces(); $('dlg').showModal();
+  $('key').value = cfg.key; $('modelo').value = cfg.modelo; $('nombre').value = cfg.nombre; llenarVoces(); $('dlg').showModal();
 }
 
 /** Muestra el diálogo de permisos; resuelve true si el usuario pulsó «Permitir». */
@@ -23,14 +23,23 @@ export function preguntarPermisos() {
   });
 }
 
-/** `alPermitir` se llama directo desde el clic (los permisos exigen un gesto); `alAjustarPermisos` desde el botón de Ajustes. */
-export function iniciarAjustes({ alPermitir, alAjustarPermisos }) {
+/** Muestra (o esconde, con null) la cuenta con la que se entró. */
+export function mostrarCuenta(usuario) {
+  $('cuenta').hidden = !usuario;
+  if (usuario) $('cuentaInfo').textContent = usuario.email;
+}
+
+/** `alPermitir` se llama directo desde el clic (los permisos exigen un gesto); `alAjustarPermisos` desde el botón de Ajustes;
+    `alGuardar` tras guardar los ajustes (para subirlos al perfil); `alSalir` al cerrar sesión. */
+export function iniciarAjustes({ alPermitir, alAjustarPermisos, alGuardar, alSalir }) {
   speechSynthesis.onvoiceschanged = llenarVoces; llenarVoces();
   $('ajustes').onclick = abrirAjustes;
   $('guardar').onclick = () => {
     cfg.key = $('key').value.trim(); cfg.modelo = $('modelo').value.trim() || 'openai/gpt-oss-120b'; cfg.voz = $('voz').value;
-    guardarCfg();
+    cfg.nombre = $('nombre').value.trim();
+    guardarCfg(); alGuardar?.();
   };
+  $('salir').onclick = () => { $('dlg').close(); alSalir?.(); };
   $('probar').onclick = () => probarVoz($('voz').value);
   $('permitir').onclick = alPermitir;
   $('permisos').onclick = () => { $('dlg').close(); alAjustarPermisos(); };

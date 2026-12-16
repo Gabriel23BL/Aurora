@@ -9,11 +9,28 @@ saludos, modo tutor y el mismo diseño futurista.
 
 ## Arquitectura (MVC con módulos ES, sin compilar)
 - `index.html`, `css/estilos.css`: la página y sus estilos.
-- `js/modelo/`: estado y lógica pura (`reglas.js`, `conversacion.js`, `personalidad.js`, `audio.js`, `estado.js`). `node js/test.js` la prueba.
-- `js/vista/`: lo que se ve (`orbe.js`, `flotante.js`, `log.js`, `ajustes.js`, `panel.js`). Solo leen el estado.
-- `js/servicios/`: lo que toca el navegador y la red (`microfono.js`, `voz.js`, `groq.js`, `cerebro.js`, `segundoplano.js`).
+- `js/modelo/`: estado y lógica pura (`reglas.js`, `conversacion.js`, `personalidad.js`, `audio.js`, `estado.js`). `node js/test.js` la prueba (y `node js/test_auth.js` el servicio de cuentas).
+- `js/vista/`: lo que se ve (`orbe.js`, `flotante.js`, `log.js`, `ajustes.js`, `acceso.js`, `panel.js`). Solo leen el estado.
+- `js/servicios/`: lo que toca el navegador y la red (`microfono.js`, `voz.js`, `groq.js`, `cerebro.js`, `segundoplano.js`, `auth.js`).
 - `js/controlador.js`: conecta modelo, servicios y vista. `js/main.js` es el punto de entrada.
 - `sw.js`, `manifest.webmanifest`, `icon-*.png`, `logo.png`: para instalarla como app. `api/groq/`: reenvío a Groq en Vercel.
+
+## Cuentas (registro e inicio de sesión)
+Cada usuario crea su cuenta de Aurora (correo y contraseña, o con Google) y trae **su propia clave de Groq**: Aurora le guía a
+`console.groq.com/keys` y la guarda en su perfil, así los tokens que gasta son solo suyos y su nombre, voz y modelo le siguen a
+cualquier dispositivo. (Groq no permite crear cuentas ni claves por programa: la clave la genera siempre el propio usuario.)
+
+Las cuentas las gestiona [Supabase](https://supabase.com) (gratis para empezar). Para activarlas:
+1. Crea un proyecto en Supabase y, en **SQL Editor**, ejecuta [`supabase/schema.sql`](supabase/schema.sql) (tabla `perfiles` con RLS: cada usuario solo ve su fila).
+2. En **Project Settings → API** copia la *Project URL* y la clave *anon public* en [`js/config.js`](js/config.js). La clave anon es pública por diseño.
+3. **Authentication → URL Configuration**: pon la dirección donde publicas la app (p. ej. `https://tu-app.vercel.app`) como *Site URL* y añádela a *Redirect URLs* (y `http://localhost:8000` para probar).
+4. Para «Continuar con Google»: **Authentication → Providers → Google**. Crea un *OAuth Client ID* (tipo Web) en Google Cloud Console, pon en él como *redirect URI* la que muestra Supabase (`https://<tu-proyecto>.supabase.co/auth/v1/callback`) y pega el Client ID y el Secret en Supabase.
+5. Opcional: en **Authentication → Providers → Email** puedes desactivar «Confirm email» si no quieres que confirmen el correo.
+
+Si `js/config.js` queda vacío, las cuentas se desactivan y Aurora funciona como antes (clave pegada en ⚙, guardada solo en el dispositivo).
+
+**Ojo:** la clave de Groq se guarda en la columna `groq_key` de tu base de Supabase. Solo su dueño puede leerla desde la app (RLS), pero
+tú, como administrador del proyecto, puedes verla. Díselo a tus usuarios o cífrala (Supabase Vault) si lo necesitas.
 
 ## Probarla en el PC (30 segundos)
     cd android
