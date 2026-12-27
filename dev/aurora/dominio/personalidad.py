@@ -21,12 +21,29 @@ MODO TUTOR (activo en esta respuesta): el usuario quiere aprender o entender alg
 - Usa un máximo de 10 frases, claras y sin relleno.
 - Termina SIEMPRE preguntando: "¿Tienes alguna duda al respecto?"."""
 
+MODO_DOCUMENTO = """
+DOCUMENTOS: si el usuario pide un informe, trabajo o documento en Word o PDF, usa crear_documento. Las reglas de brevedad y
+de no usar listas ni símbolos son solo para lo que dices en voz alta, no para el contenido del archivo, que va completo y
+bien organizado (introducción, desarrollo y conclusión). Si falta el tema, pregúntalo antes. Si no dice formato, usa Word.
+No inventes datos ni citas. Al terminar, di solo el nombre del archivo y que está en Documentos, carpeta Aurora."""
+
+_DOCUMENTO = re.compile(r"\b(informe|documento|reporte|ensayo|monografia|word|pdf)\b"
+                        r"|\b(un|el|mi) trabajo (de|sobre|escrito)\b")
+
 # Palabras que activan el modo tutor (se comparan sin acentos; "ensen" cubre enseñar/enséñame/enseñanza)
 _TUTOR = re.compile(r"necesit|explic|ensen|aprend|tutorial|guiame|paso a paso|ayudame a entender"
                     r"|como (se |puedo |hago |funciona)")
 
 
+def _sin_acentos(texto):
+    return "".join(c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn")
+
+
 def es_tutor(texto):
     """True si el usuario pide aprender o entender algo (se compara sin acentos ni mayúsculas)."""
-    sin_acentos = "".join(c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn")
-    return bool(_TUTOR.search(sin_acentos))
+    return bool(_TUTOR.search(_sin_acentos(texto)))
+
+
+def pide_documento(texto):
+    """True si el usuario habla de un informe, trabajo o archivo Word/PDF."""
+    return bool(_DOCUMENTO.search(_sin_acentos(texto)))

@@ -19,16 +19,21 @@ class CerebroGroq:
         h = self._historial
         h.append({"role": "user", "content": texto})
         del h[:-20]  # ponytail: ventana fija de 20 mensajes, sin resumen
-        tutor = personalidad.es_tutor(texto)
+        # Se miran los últimos turnos: el tema o el formato pueden llegar después del pedido
+        recientes = [m["content"] for m in h if m["role"] == "user"][-3:]
+        documento = any(personalidad.pide_documento(t) for t in recientes)
+        tutor = not documento and personalidad.es_tutor(texto)
         if tutor:
             print("[modo tutor]")
         sistema = {"role": "system", "content": personalidad.PERSONALIDAD + (personalidad.MODO_TUTOR if tutor else "")
+                   + (personalidad.MODO_DOCUMENTO if documento else "")
                    + f"\nFecha y hora actual: {datetime.now():%A %d de %B de %Y, %H:%M}."}
 
         for _ in range(3):  # máx. 3 rondas de herramientas
             raw = self._groq.chat.completions.with_raw_response.create(
                 model=self.modelo, messages=[sistema, *h], tools=herramientas.TOOLS, temperature=0.5,
-                max_tokens=2500 if tutor else 1000, reasoning_effort="low",  # gpt-oss razona; "low" = respuesta rápida
+                # un documento viaja entero en la llamada a la herramienta: necesita más margen
+                max_tokens=4000 if documento else 2500 if tutor else 1000, reasoning_effort="low",  # gpt-oss razona; "low" = respuesta rápida
             )
             self.estado.guardar_limites("llm", raw.headers)
             r = raw.parse().choices[0].message
@@ -42,5 +47,11 @@ class CerebroGroq:
             for t in r.tool_calls:
                 args = json.loads(t.function.arguments)
                 print(f"[herramienta] {t.function.name}({args})")
-                h.append({"role": "tool", "tool_call_id": t.id, "content": herramientas.FUNCIONES[t.function.name](**args)})
+                resultado = herramientas.FUNCIONES[t.function.name](**args)
+                h.append({"role": "tool", "tool_call_id": t.id, "content": resultado})
+                if t.function.name == "crear_documento":  # no arrastrar el texto entero en cada petición siguiente
+                    for llamada in h[-len(r.tool_calls) - 1:][0].get("tool_calls", []):
+                        if llamada["id"] == t.id:
+                            llamada["function"]["arguments"] = json.dumps(
+                                {**args, "contenido": args["contenido"][:200] + "…"}, ensure_ascii=False)
         return "Lo siento, no logré obtener esa información."

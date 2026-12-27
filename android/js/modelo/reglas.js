@@ -126,6 +126,9 @@ export function clasificar(resp) {
 export const TUTOR = /necesit|explic|ensen|aprend|tutorial|guiame|paso a paso|ayudame a entender|como (se |puedo |hago |funciona)/;
 export const esTutor = texto => TUTOR.test(norm(texto));
 
+const DOCUMENTO = /\b(informe|documento|reporte|ensayo|monografia|word|pdf)\b|\b(un|el|mi) trabajo (de|sobre|escrito)\b/;
+export const pideDocumento = texto => DOCUMENTO.test(norm(texto));
+
 // ---- Texto hacia la voz ----
 export const limpiarCitas = t => t.replace(/【[^】]*】/g, ''); // marcas de cita de la búsqueda web
 export const limpiarParaVoz = t => limpiarCitas(t).replace(/https?:\/\/\S+/g, '').replace(/\p{Extended_Pictographic}️?/gu, '')

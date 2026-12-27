@@ -12,7 +12,8 @@ aurora/adaptadores/          el "con qué": uno por servicio externo
     oido_whisper.py          micrófono (sounddevice) + Whisper de Groq
     voz_edge.py              edge-tts + pygame
     cerebro_groq.py          LLM de Groq con historial y herramientas
-    herramientas.py          herramientas del modelo (buscar_web)
+    herramientas.py          herramientas del modelo (buscar_web, crear_documento)
+    documentos.py            genera los archivos Word y PDF
     gui_tk.py                ventana (Tk)
 recursos/                    icono y logo
 tests/test_dominio.py        pruebas del dominio con dobles (sin micrófono ni red)

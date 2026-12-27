@@ -32,7 +32,10 @@ Copy-Item dev\.env.example dev\.env
 notepad dev\.env
 ```
 
-`requirements.txt` de la raíz reenvía a `dev/requirements.txt` (sounddevice, numpy, edge-tts, pygame, groq, ddgs, python-dotenv).
+`requirements.txt` de la raíz reenvía a `dev/requirements.txt` (sounddevice, numpy, edge-tts, pygame, groq, ddgs, python-dotenv, python-docx, fpdf2).
+
+**Informes en Word y PDF** (en la app web salen como botones de descarga): di por ejemplo «Aurora, hazme un informe en Word y PDF sobre el reciclaje, hazlo».
+Se guardan en `Documentos\Aurora`. Revísalos antes de entregarlos: el modelo puede equivocarse.
 
 ## Ejecutar
 

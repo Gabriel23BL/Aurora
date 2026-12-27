@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 from aurora.dominio import reglas as r  # noqa: E402
 from aurora.dominio.conversacion import Conversacion  # noqa: E402
-from aurora.dominio.personalidad import es_tutor  # noqa: E402
+from aurora.dominio.personalidad import es_tutor, pide_documento  # noqa: E402
 
 
 class OidoFalso:
@@ -52,6 +52,8 @@ assert all(r.es_elogio(s) for s in ["excelente", "Muy excelente, gracias", "exce
 assert not any(r.es_elogio(s) for s in ["excelente, dime el clima", "hola", ""])
 assert all(es_tutor(s) for s in ["Necesito que me expliques", "Enséñame a cocinar", "cómo se hace arroz"])
 assert not any(es_tutor(s) for s in ["qué hora es", "dime el clima"])
+assert all(pide_documento(s) for s in ["Hazme un informe", "pásalo a PDF", "un trabajo sobre el agua", "en Word"])
+assert not any(pide_documento(s) for s in ["qué hora es", "voy al trabajo", "dime el clima"])
 assert r.clasificar("Sí.")[0] == "si" and r.clasificar("Eso es")[0] == "si"
 assert r.clasificar("No, agrega el clima") == ("no", "agrega el clima") and r.clasificar("No.") == ("no", "")
 assert r.clasificar("y también el clima")[0] == "otro"

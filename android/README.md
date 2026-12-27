@@ -49,6 +49,11 @@ abre el enlace `https://….netlify.app` en Chrome del móvil. También sirve Gi
 La clave de Groq se guarda solo en el navegador del dispositivo, no en los archivos publicados.
 Los archivos no contienen ningún secreto: se pueden publicar sin problema.
 
+## Informes en Word y PDF
+Di por ejemplo «Aurora, hazme un informe en Word y PDF sobre el reciclaje, hazlo». En la conversación aparecen los botones
+para descargarlos. El Word se genera en el propio dispositivo; el PDF descarga la librería jsPDF (cdnjs) la primera vez.
+Revisa el contenido antes de entregarlo: el modelo puede equivocarse, y en estos pedidos no usa la búsqueda web.
+
 ## Diferencias con la versión de escritorio
 - **No arranca sola.** Al instalarla como app, la primera vez que la activas te pregunta si permites que siga
   escuchando (micrófono, notificación fija «Aurora está escuchando» y actividad en segundo plano). Se puede

@@ -9,6 +9,7 @@ import { pensar } from './servicios/cerebro.js';
 import * as auth from './servicios/auth.js';
 import { crearSegundoPlano, instalada, solicitarPermisos } from './servicios/segundoplano.js';
 import { log } from './vista/log.js';
+import { mostrarDocumento } from './vista/descargas.js';
 import { iniciarOrbe } from './vista/orbe.js';
 import { prepararFlotante } from './vista/flotante.js';
 import { marcarActivo, alPulsarBoton } from './vista/panel.js';
@@ -20,7 +21,7 @@ export function iniciarApp() {
   const voz = crearVoz({ log, mic });
   const fondo = crearSegundoPlano({ alPausar: () => detener() });
   const flujo = crearFlujo({
-    wake: 'aurora', escuchar: mic.escuchar, hablar: voz.hablar, pensar: t => pensar(t, log), log, fase: setFase,
+    wake: 'aurora', escuchar: mic.escuchar, hablar: voz.hablar, pensar: t => pensar(t, log, mostrarDocumento), log, fase: setFase,
     recordar: (u, a) => historial.push({ role: 'user', content: u }, { role: 'assistant', content: a }),
     recopilando: v => { estado.recopilando = v; },
     activo: () => estado.activo,

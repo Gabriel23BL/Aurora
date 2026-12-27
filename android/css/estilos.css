@@ -31,6 +31,9 @@ button:active { transform: scale(.96); background: var(--dim); }
 #log .tu { align-self: flex-end; max-width: 85%; color: #fff; padding: 8px 13px; border-radius: 16px 16px 4px 16px; background: rgba(124,140,255,.28); }
 #log .aurora { align-self: flex-start; max-width: 85%; color: #dffbff; padding: 8px 13px; border-radius: 16px 16px 16px 4px;
   background: rgba(0,229,255,.12); border: 1px solid rgba(0,229,255,.22); }
+#log .descarga { align-self: flex-start; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 16px; border: 1px solid rgba(0,229,255,.35); }
+#log .descarga span { width: 100%; font-weight: 600; }
+#log .descarga a { color: #041018; background: linear-gradient(135deg, #00e5ff, #7c8cff); border-radius: 999px; padding: 8px 16px; font-weight: 600; text-decoration: none; }
 #log .sis { align-self: center; text-align: center; color: var(--tenue); font-size: 11px; letter-spacing: .3px; }
 dialog { background: #0b1828; color: var(--texto); border: 1px solid var(--borde); border-radius: 20px; width: min(92vw, 420px); padding: 20px;
   box-shadow: 0 20px 60px #000a; }

@@ -3,8 +3,16 @@ import assert from 'assert';
 import * as reglas from './modelo/reglas.js';
 import * as audio from './modelo/audio.js';
 import * as conversacion from './modelo/conversacion.js';
+import * as documentos from './modelo/documentos.js';
 
-const A = { ...reglas, ...audio, ...conversacion };
+const A = { ...reglas, ...audio, ...conversacion, ...documentos };
+
+// Documentos
+for (const s of ['Hazme un informe', 'pásalo a PDF', 'un trabajo sobre el agua', 'en Word']) assert(A.pideDocumento(s), s);
+for (const s of ['qué hora es', 'voy al trabajo', 'dime el clima']) assert(!A.pideDocumento(s), s);
+assert.deepStrictEqual(A.bloques('T', '# T\n## A\n- **b**\n\nc'), [{ nivel: 2, texto: 'A' }, { nivel: 'lista', texto: 'b' }, { nivel: 0, texto: 'c' }]);
+assert.strictEqual(A.nombreArchivo('a/b: ¿c?.'), 'a b ¿c');
+assert.strictEqual(Buffer.from(A.crearDocx('T', 'x').slice(0, 2)).toString(), 'PK');
 
 // Cierres, saludos, tutor, confirmación
 assert.deepStrictEqual(A.quitarCierre('Qué hora es en Tokio, hazlo.'), ['Qué hora es en Tokio', true]);
